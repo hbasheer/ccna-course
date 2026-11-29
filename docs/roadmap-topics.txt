@@ -1,0 +1,198 @@
+# roadmap.sh/network-engineer topic nodes, fetched 2026-11-29 from https://roadmap.sh/api/v1-official-roadmap/network-engineer (updatedAt 2026-11-20T17:14:45.436Z)
+# key<TAB>node id<TAB>type<TAB>label. Sorted top to bottom. Keys with a /suffix are labels used twice on the roadmap.
+ccna	4RD22UZATfL8dc71YkJwQ	subtopic	CCNA
+ccnp	lbAgU5lR1O7L_5mCbNz_D	subtopic	CCNP
+comptia-network	4RGbNOfMPDbBcvUFWTTCV	subtopic	CompTIA Network+
+client	8QCl0RNdxtpva4AxJUKMT	subtopic	Client
+server	huzbiZu77aeCBVU40C429	subtopic	Server
+comptia-security	AxeDcKK3cUtEojtHQPBw7	subtopic	CompTIA Security+
+host	klp3FKanVxF2EudcTw4py	subtopic	Host
+package	rlUkMwML31YWfLSYLPdaL	subtopic	Package
+cloud-certifications	fSf714jdEpuR9s5-w9wgC	subtopic	Cloud Certifications
+frame	JHvS4yZ7z8XyimBXmNG4r	subtopic	Frame
+bandwidth	dmzQXBY3u5dZ9OtXLSE11	subtopic	Bandwidth
+introduction	_OZl6uYkb61iQ_Wb0Q70Q	topic	Introduction
+how-does-the-internet-work	k51wR5lAwf7qI-p4jb8ih	subtopic	How does the Internet Work?
+latency	u1nJXjWZekrzyiDvri6-O	subtopic	Latency
+throughput	BBS99mZfQqfXDEnBlZy1B	subtopic	Throughput
+protocol	9q3EjoReSztEf3wffNDIs	subtopic	Protocol
+port	TJZ9vsSxQlotKCWQ2HHfS	subtopic	Port
+socket	jvMvCRqstz3Z7cKYv6MZX	subtopic	Socket
+ip-address	FwwaKfxW5j5r4_lN6_G8Z	subtopic	IP Address
+lan	6Wfv3THDhldz_9M6Hv1Gr	subtopic	LAN
+wan	1xOaztV7JJaXK9B6Wa4YQ	subtopic	WAN
+mac-address	6zxS5esVlRNIDrQuZBaHz	subtopic	Mac Address
+arp	FuIjDNBlT5SSf9lCG_e3e	subtopic	ARP
+man	usgE8mpRUSLMRv7d0kXy3	subtopic	MAN
+wlan	D_zZAYVkxB_SLTCuhqkZY	subtopic	WLAN
+transmission-media-types	DjlBAH42q4wSa5PUFSbB5	subtopic	Transmission Media Types
+pan	fLXIQLKecjWUvjIWUaF9r	subtopic	PAN
+san	9tkaAhzPhiiGUoL2LqbPb	subtopic	SAN
+what-are-networks	0BPBSnyYnEAScnqZ8q5ZX	topic	What are Networks?
+vpn	b2HXcIkkjJB8WhHbrVesk	subtopic	VPN
+cloud	GQNvSg3w5UUtpre_9_Pjl	subtopic	Cloud
+tcp	Wqc3KD1ttRWQplt1oPpTf	subtopic	TCP
+udp	m6yljj_Ukb1y6ECzzGZhh	subtopic	UDP
+icmp	bc9NFPvpeHAWfSD15zXyZ	subtopic	ICMP
+client-server-network	15Q1VPROHgjfaJkTLOfly	subtopic	Client-Server Network
+peer-to-peer-network	DaJDqRCvGNekZ-e6aDVZj	subtopic	Peer-to-Peer Network
+http--https	_st-ChGja7h83_MOwtiF2	subtopic	HTTP / HTTPS
+websocket	oZ5AGn6I10EYwMaiLwQcQ	subtopic	WebSocket
+routers	s_y5I8OZAsmFqj3zier2B	subtopic	Routers
+switches	4iXennqlVoVVKcV1vCUmP	subtopic	Switches
+ssl--tls	ZtMTMBQkOWoM-su3V-T8Z	subtopic	SSL / TLS
+ssh	D-4ZVP3RqLuNDzXamRlv3	subtopic	SSH
+network-devices	2b4Bbs-I8k62zOF97Z_uZ	topic	Network Devices
+hub	p9J57XYINH7TYgjw9G-r8	subtopic	Hub
+modems	5aZe1jNCH2cM-8ZCYeI-e	subtopic	Modems
+ftp--sftp	yf85bJUO52dfE4G5wjSm9	subtopic	FTP / SFTP
+ntp	b4bKowbNbUcMscWrrT_-k	subtopic	NTP
+access-points/devices	XPOTGRx3lpaHHNlzlMTPq	subtopic	Access Points
+smtp--imap	CxC1hOOue_2aNHs1KdkAV	subtopic	SMTP / IMAP
+sntp	GhurQiBhFWlYQ7slPP8QU	subtopic	SNTP
+dns	plhYS2KebLyhuudwhEWHZ	subtopic	DNS
+dhcp	yL4HVbX33i2wAj-k92X48	subtopic	DHCP
+physical	_lqxrKkanbNDimmzcdM1I	subtopic	Physical
+cloudflare	ltBgGfY9KOS87dPUs476I	subtopic	Cloudflare
+google	cjUzC-pYTZCSNKeY3fFro	subtopic	Google
+data-link	wWaxMK7-hGSAZbp7RHrnH	subtopic	Data Link
+opendns	laCGHS68FdPDeBpC172vo	subtopic	OpenDNS
+quad9	kSUBDvguhusW8qaCK5bbL	subtopic	Quad9
+osi-model	pt6RO3SEStG9TJOWpt_8D	topic	OSI Model
+network	20DK-6sEsl8uy6JJoVgE1	subtopic	Network
+transport/osi	Llr9kp0Oyyj2uZ9qNHCVL	subtopic	Transport
+network-access	x6gwBUjdcBwqjrSa_WNkp	subtopic	Network Access
+session	q6dPa3Nqjw8cmZApzpcZK	subtopic	Session
+internet	TMBH_Y5fPYCIcjhISUojv	subtopic	Internet
+presentation	U3sXE8skdwBwCcYQuKyzk	subtopic	Presentation
+transport/tcpip	r6i0Wob3RNJrGdEnsZcQ-	subtopic	Transport
+tcpip-model	JL4oU_MaY-4QRWKQjMBZb	topic	TCP/IP Model
+application/osi	IVpbjVpRESZvx8k2Mik5B	subtopic	Application
+application/tcpip	bnYi5Bwth3f_nOpRDywXc	subtopic	Application
+two-tier	t37pYpV51yTHI4InGYLOL	subtopic	Two-Tier
+network-design-principles	NP6dgisuDN583hVH7iUuC	topic	Network Design Principles
+design-best-practices	yaxDHcIbupKmE51O8q3Q9	subtopic	Design Best Practices
+three-tier	ThgTXZ7Q1jubAdS-UL8je	subtopic	Three-Tier
+network-simulators	ZYgCKyGUoxocad6iJw8x5	topic	Network Simulators
+cisco-packet-tracer	cX0ZrSVpL8Xu0P8JaANyl	subtopic	Cisco Packet Tracer
+spine-leaf	HPEtXVRezN0b0EAjx2wrF	subtopic	Spine-Leaf
+gns3	rwwp_CinwcRXtJ_jv0rs7	subtopic	GNS3
+eve-ng	lK4h4bGgtUgH2QHEYomGN	subtopic	EVE-NG
+shell--scripting	m8opRjj1rNgQqoN3rTkbI	subtopic	Shell & Scripting
+static-vs-dynamic-nat	A-zwe2FsXS7QfGymbb3GI	subtopic	Static vs Dynamic NAT
+patnat-overload	1k6V7nlZHU7b6IuVT-kPa	subtopic	PAT/NAT Overload
+linux-for-networking	5o_VRIz7dZ7Pm3FsAW7We	topic	Linux for Networking
+nat64	4xKfS5faxHqJ1JV2jWu9B	subtopic	NAT64
+ipv4-vs-ipv6	wzYaf1wtbo2RQ8JSRawFM	subtopic	IPv4 vs IPv6
+ip-addressing	2Ajvxz7ErF9tFKi6TuwI_	topic	IP Addressing
+nat-vs-pat	8aKWoGDQobyc53A2ByJXo	subtopic	NAT vs PAT
+public-vs-private-addresses	DJVkJUV6Sx2Ez6t6yCOm7	subtopic	Public vs Private Addresses
+subnet-masks	KpifvB6Yn9u32TRBX9hMs	subtopic	Subnet Masks
+ip-vs-mac-vs-arp	eXoOjsMKNi90_sRdBc_nY	subtopic	IP vs MAC vs ARP
+cidr	y43H6qnMn4qUTjInlGR04	subtopic	CIDR
+vlsm	tXjRU0HJ2d9RWxuOQ79wH	subtopic	VLSM
+subnetting	d93bl-7gSB8lu43BQlqvY	topic	Subnetting
+supernetting	zX1S1ZXm8vTcyXhRvYZGv	subtopic	Supernetting
+bgp	gCdUfkMlZwamhOpM5aUqr	subtopic	BGP
+ospf	OZICDRrSq-KJNAGTlmwr7	subtopic	OSPF
+rip	koRzHVPTKTNmTt8dC-h3m	subtopic	RIP
+eigrp	tgLkAZB5G4XZj_2QS9mnZ	subtopic	EIGRP
+mpls	uH-ufJAMyoqDlx7RzYsnX	subtopic	MPLS
+routing	rbm4cELHUgaL_Gl9uuLq1	topic	Routing
+static-vs-dynamic-routing	n3fdYKpMFSkcasrqokPO8	subtopic	Static vs Dynamic Routing
+default-gateway	Z9B1TI61zhm7Vp-yur0pD	subtopic	Default Gateway
+sd-wan	vplU66XdAm84SWTcS092H	subtopic	SD-WAN
+vrfs	dwqMxvPbs-s2c6sgoPz-s	subtopic	VRFs
+vlans	x0bAdjSBNfZ4gm1CwnPBK	subtopic	VLANs
+vxlan	Q6BKksLt1FrJQb0hv_KPn	subtopic	VXLAN
+stp	DM50xKwBoRZa0_JdQi07v	subtopic	STP
+switching	TLfYI5HUUJBj1MNywlT3Z	topic	Switching
+ipsec-vs-ssl-vpn	LesiUZyQTRgQErALy5W-v	subtopic	IPSec vs SSL VPN
+link-aggregation	h4_EMwTv7j_06MsBhURvg	subtopic	Link Aggregation
+site-to-site-vs-remote-access	e0mUmniS-GT8DccJq95VB	subtopic	Site-to-Site vs Remote Access
+mac-address-tables	Yoj06pntnFzv2NDlr6seC	subtopic	MAC Address Tables
+tunneling--vpns	WHYQSWWe4mKUl7OC9thyF	topic	Tunneling & VPNs
+mlps-vpn	GqTT8HjC8yHboiCwsT7Pt	subtopic	MLPS VPN
+greipsec-tunnels	D4M9Yh2g5S4g7QNteA32Q	subtopic	GRE/IPSec Tunnels
+wifi-standards	Cahf4Y8A0W-EHeeU4dTej	subtopic	WiFi Standards
+access-points/wireless	x1B9MVsG_C-CejgLAeTzA	subtopic	Access Points
+controllers	dw2yqbXJdfcPutP_oi_Sk	subtopic	Controllers
+ap-placement--coverage	_KcUvubLvgG0s9pbxiDko	subtopic	AP Placement & Coverage
+bluetooth	VdAObqd1uue--xbej2M-f	subtopic	Bluetooth
+nfc	85ZCXmzs67irYQ-Fqnxra	subtopic	NFC
+roaming--band-steering	6zZBlSrGxYnkPgBWe48L6	subtopic	Roaming & Band Steering
+wireless-networking	RCUgWXsit4Jcma9UNBd2c	topic	Wireless Networking
+zigbee--z-wave	29J7P_SMDppcBiJJ-WGOr	subtopic	Zigbee & Z-Wave
+channel-planning	n47x3D1lYmL8SR676_7Uu	subtopic	Channel Planning
+mobile-networks	nBXPiMyDKkFtD25ReqUEF	subtopic	Mobile Networks
+wireless-site-surveys	HkPONvRMHU5b3OwCvfMXM	subtopic	Wireless Site Surveys
+hotspot-and-tethering	uEQVBbo3E7eBCyl_XVTuU	subtopic	Hotspot and Tethering
+wireless-security	MThbykuwPtbDeskypaD7I	subtopic	Wireless Security
+packet-analysis	36jbOEEyvUP-gxTB_Di_a	topic	Packet Analysis
+lorawan	oPwP-9QV1xs6W00Gohfrl	subtopic	LoRaWAN
+satellite	Vg-JGhGZLrYtZCdA-u5s4	subtopic	Satellite
+wpa-vs-wps	_J0L4Ir0pxXPVeW7x68dv	subtopic	WPA vs WPS
+high-availability	no6c8-vVBQSoe1ruutOxj	topic	High Availability
+hsrp	pAnal6NJxnCxnNPDFEQ83	subtopic	HSRP
+vrrp	XqCdBCL2E8XSCVlwrOohL	subtopic	VRRP
+glbp	pF3nA9VU7t32cgyrejntj	subtopic	GLBP
+load-balancer	R5dmATbOlYEFce7rQImiw	subtopic	Load Balancer
+qos-quality-of-service	1AWSj4RYLouXC4eJvg2N9	subtopic	QoS (Quality of Service)
+round-robin	uQz1QLVkQtwf8ZeXexEQ1	subtopic	Round Robin
+traffic-shaping	OoeM99CKlStR1qzyCv1GZ	subtopic	Traffic shaping
+traffic-management	E4ryTk563my0yfOhXvGwg	topic	Traffic Management
+least-connections	1Os97-x1qqdLJyKAjICiV	subtopic	Least Connections
+packet-prioritization	IOu0hW9FZsLYe-KIaZZ4s	subtopic	Packet prioritization
+failover	PcFSE-h39-bLmrVcc1ae7	subtopic	Failover
+packet-filtering	wNwT9OgpslH4YG9BZvQIK	subtopic	Packet Filtering
+firewalls	QiTR_A2pALS4UD7cOndjR	topic	Firewalls
+stateful-inspection	jjdqsmXHNt78cgVDr_gC_	subtopic	Stateful Inspection
+network-attacks	iSXa4nyLa6AQDhFRPz87x	topic	Network Attacks
+dos--ddos	Absx6bmAk6xq8KDGC5e70	subtopic	DoS & DDoS
+next-generation	i7aEMN40vQesQbJENQ6gV	subtopic	Next-Generation
+encryption-basics	oxORoWnDRfGLor3BV76Wo	topic	Encryption Basics
+proxy	55_hR5xJzermyLb3lyAvO	subtopic	Proxy
+ids--ips	gqRtzgYUs87I7en2MCPSw	topic	IDS / IPS
+circuit-level-gateway	bolfExgkr0i8jEbw-GF3O	subtopic	Circuit Level Gateway
+acls	MVuNY7zJkimjXMMeXbVTa	topic	ACLs
+web-application	xmkSedJJIDwrys8HzDD-j	subtopic	Web Application
+zero-trust-architecture	qW27P1HWMCtVkLgVHmU7z	topic	Zero Trust Architecture
+methdologies	WjhKYOnKJx3HSbDxtwAS0	subtopic	Methdologies
+ping	h0E993-5ONxubc4NZEXjP	subtopic	ping
+nslookup	Do6-cQ3nXGjGSmGgDJ_eA	subtopic	nslookup
+troubleshooting	vG_95IDrk5lOnCQub2XkD	topic	Troubleshooting
+common-networks-issues	aorLjhyk7VjFTWgV19uRf	subtopic	Common Networks Issues
+netstat	lzGbPjMP5mkCZsNpYM2yK	subtopic	netstat
+speedtest	Qcy3RjC0Queb5MxaLUMHp	subtopic	speedtest
+traceroute--tracert	gvMthdnaTxXOUKx4rAl6S	subtopic	traceroute / tracert
+ipconfig--ifconfig	XZlgkympmXpmToDYel1sx	subtopic	ipconfig / ifconfig
+cloud-network-types	q-J08VY4H4y-XfDgpF1ap	subtopic	Cloud Network Types
+cloud-networking-basics	5ye5erjT8jOhptU_ZFY9E	topic	Cloud Networking Basics
+aws	YuiWVG6IB5tXBmQfZVM9m	subtopic	AWS
+azure	ureyf-ZuLYApXDMh_772m	subtopic	Azure
+gcp	u2EeL1CasEoOTO7sORiRG	subtopic	GCP
+virtual-networks	-5_aMu3RtOBr0Vav9-Fyx	subtopic	Virtual Networks
+netmiko	_5MtpKVNmBZI7phdwzvIX	subtopic	Netmiko
+napalm	C-fB6MVaegHPXPxsV3ZEh	subtopic	NAPALM
+cloud-routing	4QMijqUnLobtmoJVPno1A	subtopic	Cloud Routing
+load-balancing	i5ojP4on5Iz2MgeFc0050	subtopic	Load Balancing
+apis-for-networking	PQyKcqw8-NIxE3_MAr58j	topic	APIs for Networking
+python-for-networking	UJTUgFFNTr-UdtwcUoOp-	subtopic	Python for Networking
+cloud-vpn	XoEA6plSo5DSw2GKO05Vv	subtopic	Cloud VPN
+yang	XmFsOi61Atcwx3G3EJVzC	subtopic	YANG
+netconf	qhjlKPJPOHElfTyxGy0EZ	subtopic	NETCONF
+restconf	f6yRhyIy0tNx09oqUXH0u	subtopic	RESTCONF
+security-groups	XVBia0Me-Nllgi56PW3W0	subtopic	Security Groups
+ansible	nbOAx9ljA8eZEYRpnvpOW	subtopic	Ansible
+network-automation	LDI6dH-AlVtfRvaXImSAU	topic	Network Automation
+wireshark	Ly43qxaO0RsKSy-_VuIBx	subtopic	Wireshark
+nmap	dwtbPxxNGQtoStpEd_ydY	subtopic	Nmap
+terraform	a1nC8vNJod_e0RrGjTeBd	subtopic	Terraform
+infrastructure-as-code	pKqBMC1Ck7h58e7cJDWPT	topic	Infrastructure as Code
+netflow--sflow	sKbTs6q8CBF6_BTDu6xpy	subtopic	NetFlow / sFlow
+observability	PHqTXlkAaRPhmRod52aP3	topic	Observability
+snmp	KqxGa5MoKuprDLF9OY988	subtopic	SNMP
+prometheus	_uu_DSfe2EPCyJYB_it0q	subtopic	Prometheus
+grafana	SjOHln4ZN7PaBZG223q-3	subtopic	Grafana
+datadog	RHve_fAltcV5ITmpBaChV	subtopic	Datadog
+dynatrace	KFHcpdrwn70xEK4AWMQhS	subtopic	Dynatrace

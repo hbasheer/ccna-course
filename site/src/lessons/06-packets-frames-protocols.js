@@ -1,0 +1,140 @@
+export default {
+  id: "06-packets-frames-protocols",
+  number: 6,
+  title: "Packets, frames and protocols: how data is wrapped",
+  track: "Basic terminology",
+  summary: "See how a message is cut into pieces and wrapped like a letter in an envelope inside a mail bag, and why the outer wrapper is replaced at every router.",
+  kind: "walkthrough",
+  learn: [
+    "What a protocol is",
+    "Why data is cut into small pieces",
+    "What a packet and a frame are, and which addresses each carries",
+    "Why the frame changes at every router but the packet does not",
+    "What encapsulation means",
+  ],
+  intro: [
+    { p: "When you post a letter, you put it in an envelope with an address, and the post office puts the envelope in a mail bag for the next van. At the next sorting office the bag is opened and the envelope goes into a new bag for the next van." },
+    { p: "Networks wrap data in almost exactly the same way. This lesson follows one piece of a web request from a laptop to a web server and watches the wrappers go on, change and come off." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Your laptop", kind: "laptop", x: 0, y: 0 },
+      { id: "r1", label: "Router R1", kind: "router", x: 320, y: 0 },
+      { id: "r2", label: "Router R2", kind: "router", x: 640, y: 0 },
+      { id: "web", label: "Web server", kind: "server", x: 960, y: 0 },
+    ],
+    links: [
+      { from: "laptop", to: "r1", medium: "copper" },
+      { from: "r1", to: "r2", medium: "fiber" },
+      { from: "r2", to: "web", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Rules",
+      caption: "A protocol is a set of rules that both sides agree to follow, like the rule that a phone call starts with hello and the address goes on the front of an envelope. Without shared rules, the other side cannot make sense of what arrives.",
+      show: ["laptop", "web"],
+      highlight: ["laptop", "web"],
+      facts: [{ label: "Wrapper", value: "none yet" }, { label: "Holds", value: "the rules" }],
+      detail: [
+        { p: "Networks use many protocols, each for one job. HTTP, from lesson 4, is the protocol for asking for web pages. DNS is the protocol for turning names into addresses. Others handle addressing, delivery and checking for damage." },
+        { p: "Protocols are written down as public documents, so a phone from one company and a server from another can understand each other perfectly." },
+      ],
+    },
+    {
+      title: "Pieces",
+      caption: "Big messages are cut into small pieces before they are sent. A photo might become a thousand pieces. Each piece travels on its own and the other side puts them back together.",
+      show: ["laptop", "r1"],
+      highlight: ["laptop"],
+      flow: { from: "laptop", to: "r1", label: "piece 1 of 1000", tone: "request" },
+      facts: [{ label: "Wrapper", value: "pieces" }, { label: "Holds", value: "your data" }],
+      detail: [
+        { p: "Small pieces share the cable fairly: your photo, a colleague's video call and a printer job can take turns, piece by piece, instead of one waiting for another to finish. If a piece is damaged or lost, only that piece needs sending again." },
+        { p: "On a typical home or office network, one packet carries up to about 1500 bytes. Lesson 1 explained what a byte is." },
+      ],
+    },
+    {
+      title: "The letter",
+      caption: "Each piece of data gets a small label first, saying which program it belongs to and which number piece it is. That labelled piece is the letter that goes into the envelope.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Wrapper", value: "segment" }, { label: "Holds", value: "which app, which piece" }],
+      detail: [
+        { p: "The piece numbers let the receiver put the pieces back in order and notice if one is missing. The program label, called a port number, makes sure the web page goes to your browser and not to your email app; lesson 10 explains ports." },
+        { p: "Engineers call this labelled piece a segment. TCP, the protocol that usually adds this label, is explained in lesson 23." },
+      ],
+    },
+    {
+      title: "The envelope",
+      caption: "Next the letter goes into an envelope with two IP addresses on it: where it comes from and where it is going. This envelope is called a packet, and its addresses stay the same all the way to the web server.",
+      show: ["laptop", "r1", "r2", "web"],
+      highlight: ["laptop"],
+      flow: { from: "laptop", to: "web", label: "packet to 203.0.113.10", tone: "request" },
+      facts: [{ label: "Wrapper", value: "packet" }, { label: "Holds", value: "IP addresses" }],
+      detail: [
+        { p: "The destination IP address is the address of the web server, 203.0.113.10. The source IP address is the laptop's, 198.51.100.23, so the server knows where to send the reply." },
+        { p: "Routers read the packet's destination address to decide where to send it next, and they leave the addresses alone. The one exception is the trick from lesson 4: a home router swaps a private source address for the home's public one, which is called NAT. Here the laptop has a public address, so nothing is swapped. IP, the Internet Protocol, is the protocol for packets." },
+      ],
+      http: {
+        request: "IP packet\n  source:      198.51.100.23\n  destination: [[203.0.113.10]]\n  data:        segment",
+        note: "The envelope: where from, where to",
+      },
+    },
+    {
+      title: "The mail bag",
+      caption: "The packet cannot go onto the cable alone. It is put into one more wrapper, called a frame, made for the one cable it is about to cross. The frame carries hardware addresses for that single hop: from the laptop to router R1.",
+      show: ["laptop", "r1"],
+      highlight: ["r1"],
+      flow: { from: "laptop", to: "r1", label: "frame to R1", tone: "request" },
+      facts: [{ label: "Wrapper", value: "frame" }, { label: "Holds", value: "MAC addresses" }],
+      detail: [
+        { p: "The hardware addresses on a frame are called MAC addresses, the serial-number style addresses from lesson 2. Lesson 8 explains the difference between IP and MAC addresses." },
+        { p: "The frame also ends with a check number, called the FCS (frame check sequence), calculated from everything inside it. The receiver does the same calculation; if the numbers differ, the frame was damaged on the way and is thrown away." },
+        { p: "On a cable the frame is usually an Ethernet frame. Over Wi-Fi it is a Wi-Fi frame. Either way, it travels as bits, the ones and zeros from lesson 1, carried as electrical signals, light or radio." },
+      ],
+      http: {
+        request: "Ethernet frame\n  destination MAC: [[02:00:5e:10:00:01]]  (R1)\n  source MAC:      02:00:5e:10:00:0a\n  IP packet\n    source:      198.51.100.23\n    destination: 203.0.113.10\n  check: FCS",
+        note: "The mail bag is addressed to the next stop only",
+      },
+    },
+    {
+      title: "Each hop",
+      caption: "Router R1 opens the frame, reads the packet inside, picks the next stop, and puts the same packet into a brand new frame addressed from R1 to router R2. The old frame is thrown away.",
+      show: ["laptop", "r1", "r2"],
+      highlight: ["r1", "r2"],
+      flow: { from: "r1", to: "r2", label: "new frame, same packet", tone: "request" },
+      facts: [{ label: "Wrapper", value: "new frame" }, { label: "Holds", value: "same packet" }],
+      detail: [
+        { p: "Compare this with the last step: the MAC addresses are new, and the IP addresses are exactly the same. That is the most important idea in this lesson, and in a great deal of the CCNA exam. Routers only change one small counter inside the packet, which lesson 151 puts to use." },
+        { p: "The same happens at R2 and at every router after it, until the packet reaches the web server's own network." },
+      ],
+      http: {
+        request: "Ethernet frame\n  destination MAC: [[02:00:5e:20:00:02]]  (R2)\n  source MAC:      [[02:00:5e:20:00:01]]  (R1)\n  IP packet\n    source:      198.51.100.23\n    destination: 203.0.113.10\n  check: FCS",
+        note: "New mail bag, same envelope",
+      },
+    },
+    {
+      title: "Unwrap",
+      caption: "At the web server the wrappers come off in reverse order. The frame is removed, then the packet, then the label, and the piece of data is handed to the web server program.",
+      show: ["r2", "web"],
+      highlight: ["web"],
+      flow: { from: "r2", to: "web", label: "last frame", tone: "request" },
+      facts: [{ label: "Wrapper", value: "none" }, { label: "Holds", value: "your data" }],
+      detail: [
+        { p: "Wrapping data in layers is called encapsulation, and unwrapping it is called decapsulation. Each wrapper is added by a different protocol, and each is read only by the matching protocol at the other end." },
+        { p: "The server's reply is wrapped the same way, with the source and destination addresses swapped. It may even take a different route back." },
+      ],
+    },
+    {
+      title: "The words",
+      caption: "Your data, the segment that labels each piece, the packet with IP addresses, the frame with MAC addresses, and the bits on the wire. Those are the wrappers, from the inside out.",
+      show: ["laptop", "r1", "r2", "web"],
+      highlight: [],
+      facts: [{ label: "Wrapper", value: "all of them" }, { label: "Holds", value: "one piece of data" }],
+      detail: [
+        { code: "frame   [ packet   [ segment   [ data ] ] ]   → bits", lang: "text" },
+        { p: "People often say packet loosely for any of these. Engineers use the exact word when it matters: a switch moves frames, a router moves packets. Lessons 20 to 22 arrange these wrappers into the layers of the OSI and TCP/IP models." },
+      ],
+    },
+  ],
+};

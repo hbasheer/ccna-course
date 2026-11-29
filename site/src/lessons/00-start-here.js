@@ -69,7 +69,7 @@ export default {
       flow: { from: "ap", to: "switch", label: "along the cable", tone: "request" },
       facts: [{ label: "Stop", value: "switch" }, { label: "Job", value: "right cable" }],
       detail: [
-        { p: "Each socket on a switch is called a port. The switch learns which devices it can reach through each port, so it usually sends a message down just one cable. If it has not learned yet, it copies the message to all its other ports." },
+        { p: "Each place on a switch where a cable plugs in is called a port. The switch learns which devices it can reach through each port, so it usually sends a message down just one cable. If it has not learned yet, it copies the message to all its other ports." },
         { p: "These connected devices form a local network, also called a LAN (local area network): a network covering a small area, such as a home or an office. Lesson 12 explains the sizes networks come in." },
       ],
     },

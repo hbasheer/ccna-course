@@ -1,0 +1,136 @@
+export default {
+  id: "39-simulators",
+  number: 39,
+  title: "Practice labs: Packet Tracer, GNS3 and EVE-NG",
+  track: "Building a network",
+  summary: "Find out how to practise on routers and switches without buying any: compare Packet Tracer, GNS3, EVE-NG and Cisco Modeling Labs on cost, realism and the computer they need, and see which to pick for the CCNA.",
+  kind: "walkthrough",
+  learn: [
+    "Why hands-on practice matters for network engineers and for the CCNA",
+    "The difference between a simulator and an emulator",
+    "What Packet Tracer, GNS3, EVE-NG and Cisco Modeling Labs are good at",
+    "What each one costs and what kind of computer it needs",
+    "Which tool to start with",
+  ],
+  intro: [
+    { p: "Reading about networks is like reading about swimming. At some point you have to get in the water. Network engineers learn by building networks, breaking them and fixing them, and the CCNA exam includes tasks where you type real commands." },
+    { p: "Real routers and switches are expensive, noisy and take up space. Luckily, programs on an ordinary computer can stand in for them. From this track on, the course starts using the Cisco command line, and later lessons offer labs to build in Packet Tracer." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Your computer", kind: "laptop", x: 0, y: 480 },
+      { id: "pt", label: "Packet Tracer", kind: "service", x: 480, y: 0 },
+      { id: "gns3", label: "GNS3", kind: "service", x: 480, y: 320 },
+      { id: "eve", label: "EVE-NG", kind: "service", x: 480, y: 640 },
+      { id: "cml", label: "Cisco Modeling Labs", kind: "service", x: 480, y: 960 },
+      { id: "r1", label: "R1", kind: "router", x: 960, y: 160 },
+      { id: "sw1", label: "SW1", kind: "switch", x: 960, y: 640 },
+      { id: "pc1", label: "PC1", kind: "pc", x: 1440, y: 480 },
+      { id: "pc2", label: "PC2", kind: "pc", x: 1440, y: 800 },
+    ],
+    links: [
+      { from: "laptop", to: "pt", medium: "copper" },
+      { from: "laptop", to: "gns3", medium: "copper" },
+      { from: "laptop", to: "eve", medium: "copper" },
+      { from: "laptop", to: "cml", medium: "copper" },
+      { from: "pt", to: "r1", medium: "copper" },
+      { from: "r1", to: "sw1", medium: "copper" },
+      { from: "sw1", to: "pc1", medium: "copper" },
+      { from: "sw1", to: "pc2", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Practise",
+      caption: "Four well-known programs let you build networks of routers, switches and PCs on your own computer: Packet Tracer, GNS3, EVE-NG and Cisco Modeling Labs. Each takes a different approach.",
+      show: ["laptop", "pt", "gns3", "eve", "cml"],
+      highlight: ["laptop"],
+      facts: [{ label: "Tool", value: "four options" }, { label: "Best for", value: "practice without hardware" }],
+      detail: [
+        { p: "In all of them you place devices on a canvas, draw cables between them, then open each device's command line and configure it as you would a real one. You can break things freely: as long as the lab is not connected to a real network, nothing you do affects one." },
+      ],
+    },
+    {
+      title: "Sim or emu",
+      caption: "A simulator is a program that imitates how devices behave. An emulator runs the devices' real software inside virtual machines. Emulators are more realistic but need a much more powerful computer.",
+      show: ["laptop", "pt", "gns3", "eve", "cml"],
+      highlight: ["pt", "gns3", "eve", "cml"],
+      facts: [{ label: "Tool", value: "simulator or emulator" }, { label: "Best for", value: "light or realistic" }],
+      detail: [
+        { p: "Packet Tracer is a simulator: it knows the commands and behaviour that Cisco programmed into it, and no more. GNS3, EVE-NG and Cisco Modeling Labs are emulators: each router is a copy of the real operating system, so it behaves almost exactly like the real thing. Lesson 44 explains virtual machines." },
+      ],
+    },
+    {
+      title: "Packet Tracer",
+      caption: "Packet Tracer is Cisco's free simulator, made for students. It runs on Windows, macOS and Linux, works on modest laptops, and covers almost everything the CCNA asks you to configure.",
+      show: ["laptop", "pt", "r1", "sw1", "pc1", "pc2"],
+      highlight: ["pt"],
+      facts: [{ label: "Tool", value: "Packet Tracer" }, { label: "Best for", value: "the CCNA" }],
+      detail: [
+        { p: "You download it after creating a free account with Cisco Networking Academy. Besides the command line, it has a simulation mode that slows time down and shows each packet moving between devices, with its headers layer by layer, which is ideal for learning." },
+        { p: "Because it is a simulation, some commands and features are missing or simplified. When a lesson in this course needs something Packet Tracer cannot do, the lesson says so and stays a walkthrough." },
+      ],
+    },
+    {
+      title: "GNS3",
+      caption: "GNS3 is a free, open-source emulator. It runs real router and switch software from Cisco and many other makers, alongside Linux machines, so you can build networks that behave exactly like real ones.",
+      show: ["laptop", "gns3"],
+      highlight: ["gns3"],
+      facts: [{ label: "Tool", value: "GNS3" }, { label: "Best for", value: "realism, many vendors" }],
+      detail: [
+        { p: "GNS3 does not include Cisco's software; you must bring your own legally licensed device images. It needs a fairly powerful computer with plenty of memory, because every router is a small virtual machine, and it takes more effort to set up than Packet Tracer." },
+      ],
+    },
+    {
+      title: "EVE-NG",
+      caption: "EVE-NG is an emulator that runs on a server or a virtual machine, and you use it through a web browser. It is popular for large labs and for teams sharing one lab server.",
+      show: ["laptop", "eve"],
+      highlight: ["eve"],
+      facts: [{ label: "Tool", value: "EVE-NG" }, { label: "Best for", value: "big and shared labs" }],
+      detail: [
+        { p: "EVE-NG has a free Community edition and a paid Professional edition with extra features. Like GNS3, it needs device images that you supply and a computer with plenty of memory, or a rented server in the cloud." },
+      ],
+    },
+    {
+      title: "Cisco CML",
+      caption: "Cisco Modeling Labs, or CML, is Cisco's own emulator, and it comes with licensed Cisco software images ready to use. There is a free tier limited to a few devices and paid editions for larger labs.",
+      show: ["laptop", "cml"],
+      highlight: ["cml"],
+      facts: [{ label: "Tool", value: "Cisco Modeling Labs" }, { label: "Best for", value: "real Cisco software" }],
+      detail: [
+        { p: "Because the images are included, CML avoids the licensing question of GNS3 and EVE-NG. It is the usual step up for people studying for Cisco's more advanced certificates, such as the CCNP." },
+      ],
+    },
+    {
+      title: "Real gear",
+      caption: "Some people buy second-hand routers and switches. Real hardware teaches cabling and console cables by touch, but it costs money, uses power, makes noise and is slow to rebuild.",
+      show: ["laptop", "r1", "sw1", "pc1", "pc2"],
+      highlight: ["r1", "sw1"],
+      facts: [{ label: "Tool", value: "real hardware" }, { label: "Best for", value: "hands-on cabling" }],
+      detail: [
+        { p: "Real hardware is not needed for the CCNA. Old models may also run software too old for some exam topics. Most learners never buy any and do fine with Packet Tracer alone." },
+      ],
+    },
+    {
+      title: "Pick one",
+      caption: "Start with Packet Tracer. It is free, light, made for the CCNA and used by this course's labs. Move to CML, GNS3 or EVE-NG later, when you need features it lacks or study beyond the CCNA.",
+      show: ["laptop", "pt", "r1", "sw1", "pc1", "pc2"],
+      highlight: ["pt"],
+      facts: [{ label: "Tool", value: "Packet Tracer first" }, { label: "Best for", value: "starting out" }],
+      detail: [
+        { p: "Whatever you pick, the Cisco commands are the same. The next lessons teach them in the course's built-in terminal, so you can follow along without installing anything, and try them in your simulator if you want to." },
+      ],
+    },
+    {
+      title: "A lab",
+      caption: "A first lab might be two PCs, a switch and a router. You place the four devices, connect them with copper cables, give the PCs addresses and check that they can ping the router.",
+      show: ["r1", "sw1", "pc1", "pc2"],
+      highlight: ["r1", "sw1", "pc1", "pc2"],
+      flow: { from: "pc1", to: "r1", label: "ping", tone: "request" },
+      facts: [{ label: "Tool", value: "your first lab" }, { label: "Best for", value: "building and testing" }],
+      detail: [
+        { p: "Lab lessons in this course list the devices and cables in a table, then give a checklist of tasks, each with the output you should see. The Packet Tracer steps are written from Cisco's documentation and are marked as unverified until someone has run them." },
+      ],
+    },
+  ],
+};

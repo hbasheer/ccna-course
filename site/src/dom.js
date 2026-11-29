@@ -21,7 +21,8 @@ const LATIN_LETTER = /\p{Script=Latin}/u;
 const DIGIT = /[0-9]/;
 const MARK = /\p{M}/u;
 const GAP = /[ !"#$%&'*+,\-./:;<=>?@\\^_|~\u2019]/;
-const LEADERS = "-/.:$~#@";
+const LEADERS = "-/.:$~#@<";
+const TRAILERS = ">#*";
 const BRACKETS = { "(": ")", "[": "]", "{": "}" };
 const CLOSERS = new Set(Object.values(BRACKETS));
 
@@ -74,6 +75,10 @@ function latinRunEnd(text, start, match, nextBreak) {
       let j = i;
       while (j < text.length && GAP.test(text[j])) j++;
       const continues = isAlnum(text[j]) || Object.hasOwn(BRACKETS, text[j] ?? "") || j === closers.at(-1);
+      if (!continues && closers.length === 0 && end === i && TRAILERS.includes(c)) {
+        end = i + 1;
+        break;
+      }
       if (!continues && c === "%" && DIGIT.test(text[i - 1])) {
         if (closers.length === 0) end = i + 1;
         break;

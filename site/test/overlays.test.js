@@ -119,6 +119,8 @@ describe("Arabic overlays", () => {
     ["سلسلة FLAG{...} و f(x، y) و (server)، هنا", "سلسلة [FLAG{...}] و [f]([x]، [y]) و [(server)]، هنا"],
     ["Privacy & Security ثم IPv4. انتهى", "[Privacy & Security] ثم [IPv4]. انتهى"],
     ["الخطوة 2 (Bob) و cafe\u0301 و 2 × 3", "الخطوة [2] [(Bob)] و [cafe\u0301] و [2] × [3]"],
+    ["محثّاً: R1>. ثم R1(config)#، و S* هنا", "محثّاً: [R1>]. ثم [R1(config)#]، و [S*] هنا"],
+    ["تعني <cr> أنك و a < b", "تعني [<cr>] أنك و [a < b]"],
   ])("latinRuns isolates %s", (input, expected) => {
     expect(latinRuns(input).map((run) => (run.latin ? `[${run.text}]` : run.text)).join("")).toBe(expected);
   });

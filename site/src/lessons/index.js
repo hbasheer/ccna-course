@@ -32,6 +32,19 @@ import time from "./30-time.js";
 import dns from "./31-dns.js";
 import dnsRecordsResolvers from "./32-dns-records-resolvers.js";
 import dhcp from "./33-dhcp.js";
+import designPrinciples from "./34-design-principles.js";
+import twoThreeTier from "./35-two-three-tier.js";
+import spineLeaf from "./36-spine-leaf.js";
+import designBestPractices from "./37-design-best-practices.js";
+import wanAndCloud from "./38-wan-and-cloud.js";
+import simulators from "./39-simulators.js";
+import iosCli from "./40-ios-cli.js";
+import iosConfigFiles from "./41-ios-config-files.js";
+import iosFirstSetup from "./42-ios-first-setup.js";
+import iosInterfaces from "./43-ios-interfaces.js";
+import virtualization from "./44-virtualization.js";
+import linuxNetworking from "./45-linux-networking.js";
+import shellScripting from "./46-shell-scripting.js";
 
 export const lessons = [
   startHere,
@@ -68,4 +81,17 @@ export const lessons = [
   dns,
   dnsRecordsResolvers,
   dhcp,
+  designPrinciples,
+  twoThreeTier,
+  spineLeaf,
+  designBestPractices,
+  wanAndCloud,
+  simulators,
+  iosCli,
+  iosConfigFiles,
+  iosFirstSetup,
+  iosInterfaces,
+  virtualization,
+  linuxNetworking,
+  shellScripting,
 ];

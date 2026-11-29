@@ -45,6 +45,23 @@ import iosInterfaces from "./43-ios-interfaces.js";
 import virtualization from "./44-virtualization.js";
 import linuxNetworking from "./45-linux-networking.js";
 import shellScripting from "./46-shell-scripting.js";
+import ipv4 from "./47-ipv4.js";
+import publicPrivate from "./48-public-private.js";
+import ipMacArp from "./49-ip-mac-arp.js";
+import clientIpSettings from "./50-client-ip-settings.js";
+import iosIpv4 from "./51-ios-ipv4.js";
+import ipv6Intro from "./52-ipv6-intro.js";
+import ipv6Types from "./53-ipv6-types.js";
+import ipv6Config from "./54-ipv6-config.js";
+import natPat from "./55-nat-pat.js";
+import nat64 from "./56-nat64.js";
+import subnetMasks from "./57-subnet-masks.js";
+import cidr from "./58-cidr.js";
+import subnettingSteps from "./59-subnetting-steps.js";
+import subnettingFast from "./60-subnetting-fast.js";
+import vlsm from "./61-vlsm.js";
+import supernetting from "./62-supernetting.js";
+import troubleshootAddressing from "./63-troubleshoot-addressing.js";
 
 export const lessons = [
   startHere,
@@ -94,4 +111,21 @@ export const lessons = [
   virtualization,
   linuxNetworking,
   shellScripting,
+  ipv4,
+  publicPrivate,
+  ipMacArp,
+  clientIpSettings,
+  iosIpv4,
+  ipv6Intro,
+  ipv6Types,
+  ipv6Config,
+  natPat,
+  nat64,
+  subnetMasks,
+  cidr,
+  subnettingSteps,
+  subnettingFast,
+  vlsm,
+  supernetting,
+  troubleshootAddressing,
 ];

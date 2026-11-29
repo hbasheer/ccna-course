@@ -1,0 +1,130 @@
+export default {
+  id: "52-ipv6-intro",
+  number: 52,
+  title: "IPv6: why we need it and how to read it",
+  track: "IP addressing",
+  summary: "See why the internet is moving to IPv6, read a 128-bit address written in hexadecimal, shorten it with the two rules, expand it again, understand prefix lengths like /64, and practise on five addresses.",
+  kind: "exercise",
+  learn: [
+    "Why IPv6 exists and how many addresses it has",
+    "How an IPv6 address is written: eight groups of four hex digits",
+    "The two rules for shortening an address, and how to expand one",
+    "What a prefix length such as /64 means",
+    "The main differences between IPv4 and IPv6",
+  ],
+  intro: [
+    { p: "Lesson 47 showed that IPv4's 4.3 billion addresses ran out, and lesson 48 showed the tricks that keep it going. IPv6, Internet Protocol version 6, fixes the problem for good with far longer addresses. Most phones and many home connections already use it alongside IPv4." },
+    { p: "The catch is that IPv6 addresses look intimidating at first: long strings of letters, numbers and colons. Two simple rules make them short and readable. If you are comfortable with the hexadecimal from lesson 2, you have everything you need." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "phone", label: "Phone", kind: "phone", x: 0, y: 0 },
+      { id: "laptop", label: "Laptop", kind: "laptop", x: 0, y: 320 },
+      { id: "router", label: "Home router", kind: "router", x: 400, y: 160 },
+      { id: "internet", label: "Internet", kind: "cloud", x: 800, y: 160 },
+      { id: "server", label: "Web server", kind: "server", x: 1200, y: 160 },
+    ],
+    links: [
+      { from: "phone", to: "router", medium: "wireless" },
+      { from: "laptop", to: "router", medium: "wireless" },
+      { from: "router", to: "internet", medium: "fiber" },
+      { from: "internet", to: "server", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Why IPv6",
+      caption: "An IPv6 address is 128 bits long, four times as long as IPv4. That gives about 340 undecillion addresses, a number with 39 digits: enough for every device on Earth to have billions of its own.",
+      show: ["phone", "laptop", "router", "internet", "server"],
+      highlight: ["phone", "laptop", "server"],
+      facts: [{ label: "Address", value: "128 bits" }, { label: "Rule", value: "about 3.4 × 10³⁸ addresses" }],
+      detail: [
+        { p: "With so many addresses, every device can have a public address again, and the private-address-plus-NAT trick from lesson 48 is no longer needed. Most networks today run IPv4 and IPv6 side by side, which is called dual stack." },
+      ],
+    },
+    {
+      title: "Written",
+      caption: "IPv6 addresses are written as eight groups of four hexadecimal digits, separated by colons. Each hex digit is 4 bits, so each group is 16 bits, and eight groups make 128 bits.",
+      show: ["laptop", "router"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "8 groups of 4 hex digits" }, { label: "Rule", value: "full form" }],
+      detail: [
+        { p: "Hex digits run from 0 to 9 and then a to f, as lesson 2 explained. Upper and lower case mean the same, but lower case is the standard way to write IPv6. Addresses starting 2001:db8 are reserved for documentation, like the IPv4 ones in lesson 48." },
+        { code: "2001:0db8:0000:0000:0000:ff00:0042:8329\n\n2001 0db8 0000 0000 0000 ff00 0042 8329\n  16 + 16 + 16 + 16 + 16 + 16 + 16 + 16 = 128 bits", lang: "text" },
+      ],
+    },
+    {
+      title: "Rule 1",
+      caption: "Rule 1: in each group, you may drop the zeros at the front. 0db8 becomes db8, 0042 becomes 42, and 0000 becomes just 0. Zeros at the end of a group must stay.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "2001:db8:0:0:0:ff00:42:8329" }, { label: "Rule", value: "drop leading zeros" }],
+      detail: [
+        { p: "Only leading zeros go, because a reader can always put them back to make four digits. ff00 stays ff00: dropping its zeros would turn it into ff, which means 00ff, a different number." },
+        { code: "2001:0db8:0000:0000:0000:ff00:0042:8329\n2001: db8:   0:   0:   0:ff00:  42:8329\n2001:db8:0:0:0:ff00:42:8329", lang: "text" },
+      ],
+    },
+    {
+      title: "Rule 2",
+      caption: "Rule 2: one run of groups that are all zeros can be replaced by a double colon, ::. 2001:db8:0:0:0:ff00:42:8329 becomes 2001:db8::ff00:42:8329. The :: may appear only once.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "2001:db8::ff00:42:8329" }, { label: "Rule", value: ":: once only" }],
+      detail: [
+        { p: "If :: appeared twice, nobody could tell how many zero groups each one stood for. When there are two runs of zeros, shorten the longer one; if they are the same length, the standard says to shorten the first. A single zero group is normally written as 0, not ::." },
+      ],
+    },
+    {
+      title: "Expand",
+      caption: "To expand a short address, count the groups actually written, then let :: stand for as many zero groups as are missing to make eight. 2001:db8::1 has three groups, so :: stands for five groups of zeros.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "2001:db8::1" }, { label: "Rule", value: "fill back to eight groups" }],
+      detail: [
+        { p: "Then put back the leading zeros so each group has four digits. Expanding is how you check that two different-looking addresses are really the same, a common exam question." },
+        { code: "2001:db8::1\n2001 + db8 + 1 = 3 groups, so :: = 5 zero groups\n2001:0db8:0000:0000:0000:0000:0000:0001", lang: "text" },
+      ],
+    },
+    {
+      title: "Prefix",
+      caption: "An IPv6 address is followed by a prefix length, such as /64, saying how many bits name the network. In 2001:db8:acad:1::23/64, the first 64 bits are the network and the last 64 identify the device.",
+      show: ["phone", "laptop", "router"],
+      highlight: ["router"],
+      facts: [{ label: "Address", value: "2001:db8:acad:1::/64" }, { label: "Rule", value: "prefix and interface ID" }],
+      detail: [
+        { p: "The network part is called the prefix and the device part the interface ID. Almost every IPv6 network is a /64, the first four groups, so the network and device halves split neatly at the middle. IPv6 never uses dotted masks like 255.255.255.0; it always writes the prefix length." },
+        { p: "A /64 holds 2 to the power 64 addresses, about 18 billion billion, in a single network. Lesson 54 shows how devices pick their own interface ID." },
+      ],
+    },
+    {
+      title: "Differences",
+      caption: "Besides the size, IPv6 changes a few habits. There is no broadcast; multicast does that job. Every interface has several addresses at once. And devices can give themselves an address without DHCP.",
+      show: ["phone", "laptop", "router", "internet", "server"],
+      highlight: ["router"],
+      facts: [{ label: "Address", value: "IPv4 and IPv6" }, { label: "Rule", value: "no broadcast, NAT rarely needed" }],
+      detail: [
+        { p: "Instead of ARP, IPv6 finds neighbours' MAC addresses with a protocol called Neighbor Discovery, which uses multicast. Lesson 53 explains the address types, including link-local addresses starting fe80, like the one you saw in lesson 45's output." },
+      ],
+    },
+    {
+      title: "Your turn",
+      caption: "Shorten these five addresses on paper, as far as the rules allow. Then check your answers in the box below. Watch for zeros at the end of a group, and for two runs of zeros.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "five to shorten" }, { label: "Rule", value: "both rules" }],
+      detail: [
+        { code: "1  2001:0db8:0000:0000:0000:0000:0000:0001\n2  2001:0db8:0a00:0000:0000:00f0:0000:0001\n3  fe80:0000:0000:0000:0200:5eff:fe10:000a\n4  2001:0db8:0000:0001:0000:0000:0000:0000\n5  2001:0db8:1000:0000:0000:0001:0000:0000", lang: "text" },
+        { p: "Cover the answers while you work:" },
+        { code: "1  2001:db8::1\n2  2001:db8:a00::f0:0:1\n3  fe80::200:5eff:fe10:a\n4  2001:db8:0:1::\n5  2001:db8:1000::1:0:0", lang: "text" },
+        { warn: "For the exam: drop only leading zeros in a group, never trailing ones; use :: only once, for the longest run of zero groups; IPv6 addresses are 128 bits written as eight 16-bit hex groups, with a prefix length such as /64." },
+      ],
+    },
+  ],
+  checklist: [
+    { id: "size", text: "Say how many bits an IPv6 address has, how many groups it is written in, and how many bits each group holds." },
+    { id: "rules", text: "State the two shortening rules, and why :: may appear only once." },
+    { id: "shorten", text: "Shorten the five addresses on paper and check your answers." },
+    { id: "expand", text: "Expand 2001:db8:a::5 back to its full form." },
+    { id: "prefix", text: "In 2001:db8:acad:1::23/64, say which part is the prefix and which is the interface ID." },
+  ],
+};

@@ -1,0 +1,177 @@
+export default {
+  id: "48-public-private",
+  number: 48,
+  title: "Public and private addresses",
+  track: "IP addressing",
+  summary: "Learn which IPv4 addresses are public and which are private, memorise the three RFC 1918 ranges, meet loopback, APIPA and other special ranges, then compare your computer's own address with the one the internet sees.",
+  kind: "exercise",
+  learn: [
+    "The difference between public and private IPv4 addresses",
+    "The three private ranges from RFC 1918",
+    "Why private addresses need NAT to reach the internet",
+    "What loopback and APIPA addresses are",
+    "Other special ranges: shared provider space, documentation and multicast",
+    "How to find your private and your public address",
+  ],
+  intro: [
+    { p: "Think of a big office building. Every desk has an extension number, 214 or 305, that works only inside the building. Calls from outside go to the building's one public phone number, and the reception puts them through. Other buildings use the same extension numbers without any clash." },
+    { p: "IPv4 works the same way. Private addresses are the extensions, reused inside millions of homes and offices. Public addresses are the outside numbers, each one unique on the whole internet. Lesson 47 explained why there are not enough public ones to go round." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Laptop 192.168.1.23", kind: "laptop", x: 0, y: 0 },
+      { id: "phone", label: "Phone 192.168.1.40", kind: "phone", x: 0, y: 320 },
+      { id: "router", label: "Home router", kind: "router", x: 400, y: 160 },
+      { id: "isp", label: "Provider", kind: "cloud", x: 800, y: 160 },
+      { id: "web", label: "Website 203.0.113.10", kind: "server", x: 1200, y: 0 },
+      { id: "other", label: "Another home 192.168.1.23", kind: "laptop", x: 1200, y: 320 },
+    ],
+    links: [
+      { from: "laptop", to: "router", medium: "wireless" },
+      { from: "phone", to: "router", medium: "wireless" },
+      { from: "router", to: "isp", medium: "fiber" },
+      { from: "isp", to: "web", medium: "fiber" },
+      { from: "isp", to: "other", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Two kinds",
+      caption: "A public address is unique on the whole internet and can be reached from anywhere. A private address works only inside its own network, and the same private address is used in countless other networks at once.",
+      show: ["laptop", "phone", "router", "isp", "web", "other"],
+      highlight: ["laptop", "other"],
+      facts: [{ label: "Range", value: "public or private" }, { label: "Kind", value: "outside or inside" }],
+      detail: [
+        { p: "Here your laptop and a laptop in another home both use 192.168.1.23. There is no clash, because neither address ever appears on the internet. Public addresses are handed out by a world body, IANA, to five regional registries, which give them to providers and large organisations." },
+      ],
+    },
+    {
+      title: "RFC 1918",
+      caption: "Three ranges are set aside for private use, in a standard called RFC 1918: 10.0.0.0 to 10.255.255.255, 172.16.0.0 to 172.31.255.255, and 192.168.0.0 to 192.168.255.255.",
+      show: ["laptop", "phone", "router"],
+      highlight: ["laptop", "phone"],
+      facts: [{ label: "Range", value: "10, 172.16 to 31, 192.168" }, { label: "Kind", value: "private" }],
+      detail: [
+        { p: "Homes usually use 192.168, offices often 10, which is the biggest range, and 172.16 to 172.31 sits in between. Any organisation may use any of them without asking anyone. Routers on the internet are set up to drop packets with private destinations. The short forms after each range, such as /8, are explained in lesson 58." },
+        { code: "10.0.0.0      to  10.255.255.255     10.0.0.0/8\n172.16.0.0    to  172.31.255.255     172.16.0.0/12\n192.168.0.0   to  192.168.255.255    192.168.0.0/16", lang: "text" },
+      ],
+    },
+    {
+      title: "NAT",
+      caption: "To reach the internet, a device with a private address needs its traffic translated. The home router swaps the private source address for the home's one public address, 198.51.100.7, and swaps it back on the replies.",
+      show: ["laptop", "router", "isp", "web"],
+      highlight: ["router"],
+      flow: { from: "router", to: "web", label: "from 198.51.100.7", tone: "request" },
+      facts: [{ label: "Range", value: "198.51.100.7" }, { label: "Kind", value: "public, shared by all" }],
+      detail: [
+        { p: "This translation is NAT, met in lessons 4 and 19, and explained fully in lesson 55. The website sees only the home's public address, never 192.168.1.23. That is why a what is my IP page shows a different address from the one on your computer." },
+      ],
+    },
+    {
+      title: "Loopback",
+      caption: "The whole 127 range is for loopback: a device talking to itself. 127.0.0.1, also called localhost, never leaves the computer. Pinging it tests the computer's own network software, without any cable or Wi-Fi.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Range", value: "127.0.0.0/8" }, { label: "Kind", value: "loopback" }],
+      detail: [
+        { p: "Programs use loopback to talk to other programs on the same machine, such as a web page being built and tested on a developer's laptop. You saw 127.0.0.1 in the listening ports of lesson 45. If ping 127.0.0.1 fails, the problem is inside the computer, not in the network." },
+      ],
+    },
+    {
+      title: "APIPA",
+      caption: "Addresses from 169.254.0.0 to 169.254.255.255 are link-local, also called APIPA. A device gives itself one when it asked for DHCP and nobody answered, as lesson 33 showed. It can reach only its neighbours.",
+      show: ["laptop", "router"],
+      highlight: ["laptop"],
+      facts: [{ label: "Range", value: "169.254.0.0/16" }, { label: "Kind", value: "link-local" }],
+      detail: [
+        { p: "APIPA stands for Automatic Private IP Addressing, Microsoft's name for it. Seeing 169.254 on a computer that should be online is one of the clearest clues in troubleshooting: the DHCP server could not be reached." },
+      ],
+    },
+    {
+      title: "Shared space",
+      caption: "Some providers have run out of public addresses too, so they give customers' routers an address from 100.64.0.0 to 100.127.255.255 and translate again inside their own network. This is called carrier-grade NAT.",
+      show: ["laptop", "router", "isp", "web"],
+      highlight: ["isp"],
+      facts: [{ label: "Range", value: "100.64.0.0/10" }, { label: "Kind", value: "shared provider space" }],
+      detail: [
+        { p: "If your router's outside address starts with 100.64 to 100.127, your home shares a public address with other customers. Everyday browsing works fine, but hosting a game server or reaching home from outside usually does not." },
+      ],
+    },
+    {
+      title: "Others",
+      caption: "A few more ranges are reserved. 192.0.2.0, 198.51.100.0 and 203.0.113.0, each with 256 addresses, are for documentation, which is why this course uses them. 224 to 239 is multicast, and 255.255.255.255 means everyone on this network.",
+      show: ["laptop", "phone", "router", "isp", "web", "other"],
+      highlight: ["web"],
+      facts: [{ label: "Range", value: "192.0.2, 198.51.100, 203.0.113" }, { label: "Kind", value: "documentation" }],
+      detail: [
+        { p: "Documentation addresses never appear on the real internet, so examples can be copied without accidentally pointing at someone's real server. 0.0.0.0 means this host or any address, depending on where it appears, as in the listening ports of lesson 45 and the default route of lesson 17." },
+      ],
+    },
+    {
+      title: "Your turn",
+      caption: "Find your private address with the command for your system. Then open a web browser and search for what is my IP: the search page shows the public address the internet sees.",
+      show: ["laptop", "router", "isp", "web"],
+      highlight: ["laptop", "router"],
+      facts: [{ label: "Range", value: "yours" }, { label: "Kind", value: "private and public" }],
+      detail: [
+        { code: "ipconfig | findstr IPv4", lang: "powershell", where: "host", os: "windows" },
+        { code: "ipconfig getifaddr en0", lang: "bash", where: "host", os: "macos" },
+        { code: "hostname -I", lang: "bash", where: "host", os: "linux" },
+        { p: "On macOS, en0 is usually Wi-Fi; if nothing prints, try en1. On Linux, hostname -I may also list IPv6 addresses after the IPv4 one. Searching for what is my IP in Google, Bing or DuckDuckGo shows your public address at the top; this only displays information." },
+      ],
+      result: [
+        {
+          view: "terminal",
+          title: "PowerShell",
+          where: "host",
+          os: "windows",
+          prompt: "PS C:\\Users\\you>",
+          lines: [
+            "PS C:\\Users\\you> ipconfig | findstr IPv4",
+            "   [[IPv4 Address. . . . . . . . . . . : 192.168.1.23]]",
+          ],
+        },
+        {
+          view: "terminal",
+          title: "Terminal",
+          where: "host",
+          os: "macos",
+          prompt: "you@MacBook ~ %",
+          lines: [
+            "you@MacBook ~ % ipconfig getifaddr en0",
+            "[[192.168.1.23]]",
+          ],
+        },
+        {
+          view: "terminal",
+          title: "Terminal",
+          where: "host",
+          os: "linux",
+          prompt: "you@laptop:~$",
+          lines: [
+            "you@laptop:~$ hostname -I",
+            "[[192.168.1.23]] 2001:db8:1::23",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Compare",
+      caption: "Your computer's address almost certainly starts with 192.168, 10 or 172.16 to 172.31: private. The search page shows a different one: your home's public address, shared by every device behind your router.",
+      show: ["laptop", "phone", "router", "isp", "web"],
+      highlight: ["router"],
+      facts: [{ label: "Range", value: "yours" }, { label: "Kind", value: "private and public" }],
+      detail: [
+        { p: "On a phone using mobile data, the public address may change often and is usually shared with many other users. Some search pages show an IPv6 address instead, if your provider supports it; lesson 52 explains those." },
+        { warn: "For the exam, know the RFC 1918 private ranges: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. Private addresses are not routed on the internet and need NAT to reach it. 127.0.0.0/8 is loopback and 169.254.0.0/16 is link-local (APIPA)." },
+      ],
+    },
+  ],
+  checklist: [
+    { id: "ranges", text: "Write down the three RFC 1918 private ranges from memory." },
+    { id: "which", text: "Say which of these are private: 10.4.4.4, 172.20.1.1, 172.32.1.1, 192.168.50.9, 8.8.8.8." },
+    { id: "mine", text: "Find your computer's private address and your public address, and explain why they differ." },
+    { id: "special", text: "Say what 127.0.0.1 and an address starting with 169.254 each tell you." },
+    { id: "nat", text: "Explain why a private address needs NAT to reach a website." },
+  ],
+};

@@ -1,0 +1,138 @@
+export default {
+  id: "53-ipv6-types",
+  number: 53,
+  title: "IPv6 address types",
+  track: "IP addressing",
+  summary: "Meet the IPv6 address types on one small network: global unicast, unique local and link-local addresses on the same PC, loopback, multicast groups that replace broadcast, and anycast, where many servers share one address.",
+  kind: "walkthrough",
+  learn: [
+    "Why one IPv6 interface has several addresses",
+    "What global unicast, unique local and link-local addresses are",
+    "How to recognise each type from its first digits",
+    "How multicast replaces broadcast in IPv6",
+    "What anycast is and where it is used",
+  ],
+  intro: [
+    { p: "In IPv4, a PC usually has one address. In IPv6, the same PC normally has two or three at once, each with a different job and a different reach: one for the whole internet, one only for its own link, and sometimes one for its organisation." },
+    { p: "Think of how you can be reached: a phone number that works from anywhere in the world, an office extension that works inside the building, and simply calling your name across the room. IPv6 address types work like that. Lesson 52 explained how to read the addresses; this lesson sorts them." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "pca", label: "PC A", kind: "pc", x: 0, y: 0 },
+      { id: "pcb", label: "PC B", kind: "pc", x: 0, y: 640 },
+      { id: "switch", label: "Switch", kind: "switch", x: 320, y: 320 },
+      { id: "router", label: "R1", kind: "router", x: 640, y: 320 },
+      { id: "internet", label: "Internet", kind: "cloud", x: 960, y: 320 },
+      { id: "dns1", label: "DNS server, site 1", kind: "server", x: 1280, y: 0 },
+      { id: "dns2", label: "DNS server, site 2", kind: "server", x: 1280, y: 640 },
+    ],
+    links: [
+      { from: "pca", to: "switch", medium: "copper" },
+      { from: "pcb", to: "switch", medium: "copper" },
+      { from: "switch", to: "router", medium: "copper" },
+      { from: "router", to: "internet", medium: "fiber" },
+      { from: "internet", to: "dns1", medium: "fiber" },
+      { from: "internet", to: "dns2", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Several",
+      caption: "PC A has more than one IPv6 address on the same network card: a global unicast address for talking to the internet and a link-local address for talking to its neighbours. Each type is recognised by its first digits.",
+      show: ["pca", "pcb", "switch", "router"],
+      highlight: ["pca"],
+      facts: [{ label: "Type", value: "several at once" }, { label: "Starts with", value: "different prefixes" }],
+      detail: [
+        { p: "Unicast means one-to-one: an address that belongs to a single interface. IPv6 has three kinds of unicast address with different reach, plus multicast and anycast, which the later steps cover. There is no broadcast type at all." },
+      ],
+    },
+    {
+      title: "Global",
+      caption: "A global unicast address, or GUA, is unique on the whole internet and routable everywhere, like a public IPv4 address. Global unicast addresses currently start with 2 or 3, such as 2001:db8:acad:1::23.",
+      show: ["pca", "switch", "router", "internet"],
+      highlight: ["pca", "internet"],
+      flow: { from: "pca", to: "internet", label: "global address", tone: "request" },
+      facts: [{ label: "Type", value: "global unicast" }, { label: "Starts with", value: "2 or 3 (2000::/3)" }],
+      detail: [
+        { p: "A provider typically gives an organisation a /48. The next 16 bits number its networks, called subnet IDs, and the last 64 bits are each device's interface ID. So 2001:db8:acad is the organisation, 1 is its first network, and ::23 is PC A. All 2001:db8 addresses in this course are reserved for documentation and never appear on the real internet." },
+        { code: "2001:0db8:acad : 0001 : 0000:0000:0000:0023\n  48 bits         16      64 bits\n  global prefix   subnet  interface ID", lang: "text" },
+      ],
+    },
+    {
+      title: "Unique local",
+      caption: "A unique local address, or ULA, is IPv6's version of a private address: usable inside an organisation, never routed on the internet. In practice they start with fd, such as fd12:3456:789a:1::23.",
+      show: ["pca", "pcb", "switch", "router"],
+      highlight: ["pca", "pcb"],
+      facts: [{ label: "Type", value: "unique local" }, { label: "Starts with", value: "fd (fc00::/7)" }],
+      detail: [
+        { p: "The 40 bits after fd are meant to be chosen at random, so two companies that later merge are very unlikely to clash, unlike two companies that both used 192.168.1.0. Many networks never use ULAs, because global addresses are plentiful." },
+      ],
+    },
+    {
+      title: "Link-local",
+      caption: "Every IPv6 interface gives itself a link-local address starting fe80 as soon as it starts, with no DHCP and no router. It works only on its own link: routers never forward packets sent to or from it.",
+      show: ["pca", "pcb", "switch", "router"],
+      highlight: ["pca", "pcb", "router"],
+      flow: { from: "pca", to: "pcb", label: "fe80 to fe80", tone: "request" },
+      facts: [{ label: "Type", value: "link-local" }, { label: "Starts with", value: "fe80 (fe80::/10)" }],
+      detail: [
+        { p: "Link-local addresses do the background work: neighbours find each other with them, routers announce themselves with them, and a PC's default gateway is usually the router's link-local address. It is the fe80 address you saw in lesson 45, and it is not the same as IPv4's 169.254 failure sign: in IPv6 it is always there." },
+        { p: "Because every link uses fe80, the same address can appear on several interfaces of one router; that is fine, since it only means something on its own link." },
+      ],
+    },
+    {
+      title: "Loopback",
+      caption: "Two short addresses are special. ::1 is the loopback address, the device talking to itself, like 127.0.0.1 in IPv4. :: on its own, all zeros, is the unspecified address, used by a device that has no address yet.",
+      show: ["pca"],
+      highlight: ["pca"],
+      facts: [{ label: "Type", value: "loopback, unspecified" }, { label: "Starts with", value: "::1 and ::" }],
+      detail: [
+        { p: "You saw ::1 next to 127.0.0.1 in the Linux output of lesson 45. A device sending its very first message before it has any address uses :: as the source, much as an IPv4 DHCP client used 0.0.0.0 in lesson 33." },
+      ],
+    },
+    {
+      title: "Multicast",
+      caption: "A multicast address reaches a group of interfaces at once: one-to-many. IPv6 multicast addresses start with ff. ff02::1 means every device on this link, and ff02::2 means every router on this link.",
+      show: ["pca", "pcb", "switch", "router"],
+      highlight: ["router"],
+      flow: { from: "router", to: "pca", label: "to ff02::1", tone: "response" },
+      facts: [{ label: "Type", value: "multicast" }, { label: "Starts with", value: "ff (ff00::/8)" }],
+      detail: [
+        { p: "Multicast replaces broadcast. Instead of interrupting every device, a message goes only to the devices that have joined that group. Routers send their regular announcements to ff02::1, and devices looking for a router ask ff02::2. Lesson 54 shows those announcements at work." },
+        { p: "Neighbor Discovery, IPv6's replacement for ARP, sends its questions to a special multicast group per address, so that only the device being looked for needs to pay attention." },
+      ],
+    },
+    {
+      title: "Anycast",
+      caption: "An anycast address is the same address given to several devices in different places. The network delivers each packet to whichever one is nearest. Here two DNS servers in different sites share one address.",
+      show: ["pca", "switch", "router", "internet", "dns1", "dns2"],
+      highlight: ["dns1", "dns2"],
+      flow: { from: "pca", to: "dns1", label: "to the nearest", tone: "request" },
+      facts: [{ label: "Type", value: "anycast" }, { label: "Starts with", value: "any unicast address" }],
+      detail: [
+        { p: "Anycast has no special range: it uses an ordinary unicast address configured on several devices, and routing picks the closest one. The public resolvers from lesson 32 work this way, for IPv4 and IPv6, which is why 1.1.1.1 answers quickly from almost anywhere." },
+      ],
+    },
+    {
+      title: "Recap",
+      caption: "Read the first digits: 2 or 3 is global unicast, fd is unique local, fe80 is link-local, ff is multicast, ::1 is loopback, and :: is unspecified. Anycast looks like any unicast address.",
+      show: ["pca", "pcb", "switch", "router", "internet", "dns1", "dns2"],
+      highlight: [],
+      facts: [{ label: "Type", value: "all of them" }, { label: "Starts with", value: "2, fd, fe80, ff" }],
+      detail: [
+        { code: "2000::/3    global unicast    2001:db8:acad:1::23\nfc00::/7    unique local      fd12:3456:789a:1::23\nfe80::/10   link-local        fe80::1c2a:5eff:fe10:a\nff00::/8    multicast         ff02::1   ff02::2\n::1/128     loopback          ::1\n::/128      unspecified       ::", lang: "text" },
+      ],
+    },
+    {
+      title: "Exam traps",
+      caption: "What the CCNA exam asks about IPv6 address types.",
+      show: ["pca", "pcb", "switch", "router", "internet", "dns1", "dns2"],
+      highlight: ["pca"],
+      facts: [{ label: "Type", value: "exam facts" }, { label: "Starts with", value: "exam facts" }],
+      detail: [
+        { warn: "Unicast types: global unicast (2000::/3) is routable on the internet; unique local (fc00::/7) is private; link-local (fe80::/10) is created automatically on every IPv6 interface and is never routed beyond its link." },
+        { warn: "Multicast (ff00::/8) is one-to-many and replaces broadcast, which IPv6 does not have. Anycast is one address on several devices, delivered to the nearest; it is taken from the unicast space." },
+      ],
+    },
+  ],
+};

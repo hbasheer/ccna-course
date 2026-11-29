@@ -1,0 +1,141 @@
+export default {
+  id: "59-subnetting-steps",
+  number: 59,
+  title: "Subnetting step by step",
+  track: "Subnetting",
+  summary: "Split 192.0.2.0/24 into four equal subnets by hand, slowly, with every step shown: how many bits to borrow, the new mask, the block size, and the network, host range and broadcast of each subnet. Then do the same for six subnets and try one yourself.",
+  kind: "exercise",
+  learn: [
+    "Why one network is split into smaller subnets",
+    "How many host bits to borrow for a given number of subnets",
+    "How to find the new mask and the block size",
+    "How to list every subnet with its range and broadcast",
+    "How to find which subnet an address belongs to",
+  ],
+  intro: [
+    { p: "An office receives one block of addresses, 192.0.2.0/24, but has four departments that should each have their own network. Subnetting is cutting that one block into smaller, equal pieces, each a network of its own with its own range and broadcast." },
+    { p: "Think of a large plot of land divided into equal building plots: each gets its own boundary and its own street number range. This lesson does it slowly, one step at a time, with every number shown. Lesson 60 then shows how to do the same in seconds." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "router", label: "R1", kind: "router", x: 640, y: 0 },
+      { id: "sales", label: "Sales", kind: "switch", x: 0, y: 400 },
+      { id: "eng", label: "Engineering", kind: "switch", x: 427, y: 400 },
+      { id: "hr", label: "HR", kind: "switch", x: 853, y: 400 },
+      { id: "guests", label: "Guests", kind: "switch", x: 1280, y: 400 },
+    ],
+    links: [
+      { from: "router", to: "sales", medium: "copper" },
+      { from: "router", to: "eng", medium: "copper" },
+      { from: "router", to: "hr", medium: "copper" },
+      { from: "router", to: "guests", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Why",
+      caption: "Separate networks keep each department's broadcasts to itself, let the router apply rules between them, and make faults easier to find. Here R1 joins four subnets, one for each department, all cut from 192.0.2.0/24.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["router"],
+      facts: [{ label: "Step", value: "the task" }, { label: "Value", value: "4 subnets from a /24" }],
+      detail: [
+        { p: "Each subnet will be one of R1's interfaces, and each interface must be in a different network, as lesson 51 showed. The largest department has about 50 devices, so every subnet must hold at least 50 hosts." },
+      ],
+    },
+    {
+      title: "Borrow bits",
+      caption: "Step 1: decide how many host bits to borrow for subnets. n borrowed bits make 2 to the power n subnets. 1 bit makes 2, which is too few; 2 bits make 4, which is enough. So borrow 2 bits.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["router"],
+      facts: [{ label: "Step", value: "1. borrow bits" }, { label: "Value", value: "2 bits = 4 subnets" }],
+      detail: [
+        { p: "Borrowed bits are taken from the front of the host part and added to the network part. Every bit borrowed doubles the number of subnets and halves the size of each one." },
+        { code: "2^1 = 2   too few\n2^2 = 4   enough", lang: "text" },
+      ],
+    },
+    {
+      title: "New mask",
+      caption: "Step 2: add the borrowed bits to the prefix length. /24 plus 2 is /26, which is 255.255.255.192. Check it is big enough: 6 host bits are left, 2 to the power 6 minus 2 is 62 hosts, more than 50.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["router"],
+      facts: [{ label: "Step", value: "2. new mask" }, { label: "Value", value: "/26 = 255.255.255.192" }],
+      detail: [
+        { p: "If the hosts did not fit, there would be no way to have both that many subnets and that many hosts in this block; the office would need a bigger block or different-sized subnets, which lesson 61 covers." },
+        { code: "/24 + 2 = /26\n32 - 26 = 6 host bits\n2^6 - 2 = 62 hosts", lang: "text" },
+      ],
+    },
+    {
+      title: "Block size",
+      caption: "Step 3: find the block size, how far apart the subnets start. It is 2 to the power of the host bits, 64, or simply 256 minus the interesting mask octet: 256 minus 192 is 64.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["router"],
+      facts: [{ label: "Step", value: "3. block size" }, { label: "Value", value: "64" }],
+      detail: [
+        { p: "The interesting octet is the one where the mask is neither 255 nor 0, here the fourth. The block size is the step you count in, within that octet." },
+      ],
+    },
+    {
+      title: "List them",
+      caption: "Step 4: count up in blocks of 64 from 0: the subnets start at .0, .64, .128 and .192. Each subnet's broadcast is one less than the next subnet's start. The usable hosts are everything in between.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["sales", "eng", "hr", "guests"],
+      facts: [{ label: "Step", value: "4. list subnets" }, { label: "Value", value: ".0, .64, .128, .192" }],
+      detail: [
+        { code: "network          first        last         broadcast\n192.0.2.0/26     192.0.2.1    192.0.2.62   192.0.2.63\n192.0.2.64/26    192.0.2.65   192.0.2.126  192.0.2.127\n192.0.2.128/26   192.0.2.129  192.0.2.190  192.0.2.191\n192.0.2.192/26   192.0.2.193  192.0.2.254  192.0.2.255", lang: "text" },
+        { p: "The last subnet's broadcast is the end of the original block, 192.0.2.255, which is a good check that the arithmetic is right." },
+      ],
+    },
+    {
+      title: "In binary",
+      caption: "In binary the four subnets are easy to see: the two borrowed bits at the front of the fourth octet take the values 00, 01, 10 and 11. The six bits after them are the host part.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["router"],
+      facts: [{ label: "Step", value: "the binary view" }, { label: "Value", value: "00, 01, 10, 11" }],
+      detail: [
+        { code: "subnet bits | host bits\n        00 | 000000   =   0\n        01 | 000000   =  64\n        10 | 000000   = 128\n        11 | 000000   = 192", lang: "text" },
+        { p: "This is why the block size works: the lowest borrowed bit has the place value 64, so each subnet starts 64 after the last." },
+      ],
+    },
+    {
+      title: "Assign",
+      caption: "Give each department a subnet: Sales 192.0.2.0/26, Engineering .64/26, HR .128/26 and Guests .192/26. R1's interface in each gets the first usable address, such as 192.0.2.1 for Sales, which is the department's default gateway.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["sales"],
+      flow: { from: "sales", to: "router", label: "gateway 192.0.2.1", tone: "request" },
+      facts: [{ label: "Step", value: "assign" }, { label: "Value", value: "Sales 192.0.2.0/26" }],
+      detail: [
+        { p: "Record the result in the IP plan from lesson 37. DHCP for Sales would then hand out a range such as 192.0.2.10 to 192.0.2.62, keeping the first few for the router and fixed devices." },
+      ],
+    },
+    {
+      title: "Six subnets",
+      caption: "If the office needed six subnets, 2 bits would give only 4, so borrow 3: 8 subnets of /27, mask 255.255.255.224, block size 32 and 30 hosts each. Two subnets are left spare for growth.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: ["router"],
+      facts: [{ label: "Step", value: "6 subnets needed" }, { label: "Value", value: "/27, block 32" }],
+      detail: [
+        { code: "2^3 = 8 subnets   /27   255.255.255.224\n2^5 - 2 = 30 hosts\n.0  .32  .64  .96  .128  .160  .192  .224", lang: "text" },
+        { p: "The trade-off is plain: more subnets means fewer hosts in each. With six departments of 50 people, a /24 cannot do both, which is a sign to ask for more addresses." },
+      ],
+    },
+    {
+      title: "Your turn",
+      caption: "Split 198.51.100.0/24 into equal subnets of at least 25 hosts each. Find the prefix, the mask, the block size and how many subnets you get, list the first three, and say which subnet 198.51.100.77 is in.",
+      show: ["router", "sales", "eng", "hr", "guests"],
+      highlight: [],
+      facts: [{ label: "Step", value: "your turn" }, { label: "Value", value: "pen and paper" }],
+      detail: [
+        { p: "Cover the answers while you work:" },
+        { code: "25 hosts: 5 host bits (30 hosts)   /27   255.255.255.224\nblock 32, 8 subnets\n198.51.100.0/27    .1 - .30    broadcast .31\n198.51.100.32/27   .33 - .62   broadcast .63\n198.51.100.64/27   .65 - .94   broadcast .95\n198.51.100.77 is in 198.51.100.64/27", lang: "text" },
+        { warn: "For the exam: borrowed bits n give 2^n subnets; remaining host bits h give 2^h - 2 hosts; block size is 256 minus the interesting mask octet. Subnets start at multiples of the block size; each broadcast is one less than the next subnet." },
+      ],
+    },
+  ],
+  checklist: [
+    { id: "why", text: "Give two reasons to split one network into subnets." },
+    { id: "steps", text: "List the four steps: borrow bits, new mask, block size, list the subnets." },
+    { id: "four", text: "Redo the four subnets of 192.0.2.0/24 without looking." },
+    { id: "yours", text: "Split 198.51.100.0/24 into subnets of at least 25 hosts and list the first three." },
+    { id: "which", text: "Say which /27 subnet 198.51.100.77 is in, and its broadcast address." },
+  ],
+};

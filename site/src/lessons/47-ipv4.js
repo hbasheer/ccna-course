@@ -1,0 +1,142 @@
+export default {
+  id: "47-ipv4",
+  number: 47,
+  title: "IPv4 addresses: four numbers, 32 bits",
+  track: "IP addressing",
+  summary: "See an IPv4 address as the computer does, 32 bits in four groups of eight, convert addresses between decimal and binary by hand, split them into a network part and a host part, and meet the old address classes.",
+  kind: "exercise",
+  learn: [
+    "Why an IPv4 address is four numbers from 0 to 255",
+    "How to turn each number into 8 bits and back",
+    "What the network part and the host part of an address are",
+    "Which addresses in a network are special: the network address and the broadcast",
+    "What address classes A to E were, and why they are history",
+  ],
+  intro: [
+    { p: "Lesson 8 introduced the IP address, the number that says where a device is, like a postal address. This track looks at it closely, because almost everything in routing, subnetting and troubleshooting depends on reading addresses quickly and correctly." },
+    { p: "People write an IPv4 address as four numbers with dots, such as 192.168.1.23. Computers see only bits, the 0s and 1s from lesson 1. This lesson moves between the two, then shows how an address is split into the part that names the street and the part that names the house." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Laptop 192.168.1.23", kind: "laptop", x: 0, y: 0 },
+      { id: "pc", label: "PC 192.168.1.50", kind: "pc", x: 0, y: 320 },
+      { id: "switch", label: "Switch", kind: "switch", x: 320, y: 160 },
+      { id: "router", label: "Router", kind: "router", x: 640, y: 160 },
+      { id: "pc2", label: "PC 192.168.2.10", kind: "pc", x: 960, y: 0 },
+      { id: "server", label: "Server 203.0.113.10", kind: "server", x: 960, y: 320 },
+    ],
+    links: [
+      { from: "laptop", to: "switch", medium: "copper" },
+      { from: "pc", to: "switch", medium: "copper" },
+      { from: "switch", to: "router", medium: "copper" },
+      { from: "router", to: "pc2", medium: "copper" },
+      { from: "router", to: "server", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Four numbers",
+      caption: "An IPv4 address is four numbers separated by dots, such as 192.168.1.23. Each number is between 0 and 255. This way of writing it is called dotted decimal.",
+      show: ["laptop", "switch", "router"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "192.168.1.23" }, { label: "Note", value: "dotted decimal" }],
+      detail: [
+        { p: "IPv4 means Internet Protocol version 4, the version almost every network still uses. Each of the four numbers is called an octet, because it is made of eight bits. 192.168.1.256 is not a valid address, because 256 does not fit in eight bits." },
+      ],
+    },
+    {
+      title: "32 bits",
+      caption: "Each number is 8 bits, so an IPv4 address is 4 times 8, or 32 bits long. Here is 192.168.1.23 as the laptop really stores it: four groups of eight 0s and 1s.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "192.168.1.23" }, { label: "Note", value: "32 bits" }],
+      detail: [
+        { p: "To convert a number to 8 bits, use the place values from lesson 1: 128, 64, 32, 16, 8, 4, 2, 1. Go from the left: if the number is at least the place value, write 1 and subtract it; if not, write 0. 23 is 16 + 4 + 2 + 1, so it becomes 00010111." },
+        { code: "128  64  32  16   8   4   2   1\n\n192 = 128 + 64                 = 11000000\n168 = 128 + 32 + 8             = 10101000\n  1 = 1                        = 00000001\n 23 = 16 + 4 + 2 + 1           = 00010111\n\n192.168.1.23 = 11000000.10101000.00000001.00010111", lang: "text" },
+      ],
+    },
+    {
+      title: "And back",
+      caption: "To turn bits back into decimal, add the place values of every 1 in each group of eight. 11001011.00000000.01110001.00001010 becomes 203.0.113.10, the server's address.",
+      show: ["router", "server"],
+      highlight: ["server"],
+      facts: [{ label: "Address", value: "203.0.113.10" }, { label: "Note", value: "binary to decimal" }],
+      detail: [
+        { p: "Always work one octet at a time; never try to read all 32 bits as one number. An octet of all 1s, 11111111, is 255, and all 0s is 0. These two values come up constantly in subnetting." },
+        { code: "11001011 = 128 + 64 + 8 + 2 + 1 = 203\n00000000 =                     = 0\n01110001 = 64 + 32 + 16 + 1      = 113\n00001010 = 8 + 2                 = 10", lang: "text" },
+      ],
+    },
+    {
+      title: "How many",
+      caption: "32 bits give 2 to the power 32 different addresses, about 4.3 billion. That sounded like plenty in 1981. Today there are far more devices than that, and IPv4 addresses ran out years ago.",
+      show: ["laptop", "pc", "switch", "router", "pc2", "server"],
+      highlight: [],
+      facts: [{ label: "Address", value: "about 4.3 billion" }, { label: "Note", value: "not enough" }],
+      detail: [
+        { p: "Two tricks keep IPv4 going: private addresses reused inside every home and office, from lesson 48, and NAT, which lets many devices share one public address, from lesson 55. The long-term answer is IPv6, with 128-bit addresses, from lesson 52." },
+      ],
+    },
+    {
+      title: "Two parts",
+      caption: "Every IPv4 address has two parts. The first part names the network, like a street. The rest names one device on that network, like a house number. Here 192.168.1 is the network and 23 is the host.",
+      show: ["laptop", "pc", "switch"],
+      highlight: ["laptop", "pc"],
+      facts: [{ label: "Address", value: "192.168.1 + 23" }, { label: "Note", value: "network + host" }],
+      detail: [
+        { p: "Where the split falls is not fixed by the address itself. A second number, the subnet mask, says how many bits belong to the network. In this office the first 24 bits, the first three octets, are the network. Lesson 57 explains masks and lesson 58 the short form /24." },
+      ],
+    },
+    {
+      title: "Same street",
+      caption: "The laptop, 192.168.1.23, and the PC, 192.168.1.50, have the same network part, so they talk directly through the switch. The PC at 192.168.2.10 is on a different network, so traffic to it goes through the router.",
+      show: ["laptop", "pc", "switch", "router", "pc2"],
+      highlight: ["router", "pc2"],
+      flow: { from: "laptop", to: "pc2", label: "via the router", tone: "request" },
+      facts: [{ label: "Address", value: "192.168.2.10" }, { label: "Note", value: "different network" }],
+      detail: [
+        { p: "This is the comparison lesson 9 described: before sending, a device checks whether the destination's network part matches its own. If it does, it uses ARP to find the device; if not, it sends the packet to its default gateway. Lesson 49 follows a packet hop by hop." },
+      ],
+    },
+    {
+      title: "Special two",
+      caption: "In each network, two addresses are kept back. The one with the host part all 0s names the network itself: 192.168.1.0. The one with the host part all 1s is the broadcast: 192.168.1.255. Devices use the rest.",
+      show: ["laptop", "pc", "switch", "router"],
+      highlight: ["switch"],
+      facts: [{ label: "Address", value: "192.168.1.0 and .255" }, { label: "Note", value: "network and broadcast" }],
+      detail: [
+        { p: "With an 8-bit host part, there are 256 combinations, 0 to 255. Taking away the network address and the broadcast leaves 254 usable addresses, .1 to .254, for devices. A packet sent to the broadcast address reaches every device on that network, like the broadcasts in lesson 9." },
+      ],
+    },
+    {
+      title: "Classes",
+      caption: "In early IPv4, the first number decided the network size, in classes. Class A, 1 to 126, used the first octet as the network. Class B, 128 to 191, used two octets. Class C, 192 to 223, used three.",
+      show: ["laptop", "pc", "switch", "router", "pc2", "server"],
+      highlight: ["router"],
+      facts: [{ label: "Address", value: "class A, B or C" }, { label: "Note", value: "history" }],
+      detail: [
+        { p: "Class D, 224 to 239, is for multicast, sending to a group of devices. Class E, 240 to 255, was set aside for experiments. 127 is missing from class A because 127.0.0.1 and the rest of 127 are kept for loopback, the computer talking to itself." },
+        { p: "Fixed classes wasted addresses: a company needing 300 addresses got a class B with 65,534. Since 1993, networks can be any size, the CIDR system from lesson 58, and classes survive only as vocabulary. You may still hear class C to mean a network of 256 addresses." },
+        { warn: "For the exam, know the class ranges by first octet: A 1 to 126, B 128 to 191, C 192 to 223, D 224 to 239 multicast, E 240 to 255 experimental, and 127 for loopback." },
+      ],
+    },
+    {
+      title: "Your turn",
+      caption: "Convert addresses on paper, then check your answers. Turn 10.20.30.40 into binary, and 11000000.00000000.00000010.10000001 into decimal. Then find your own computer's address, as in lesson 8, and convert it too.",
+      show: ["laptop"],
+      highlight: ["laptop"],
+      facts: [{ label: "Address", value: "your turn" }, { label: "Note", value: "pen and paper" }],
+      detail: [
+        { p: "Write the place values 128 to 1 across the top of the page first; it makes every conversion faster. Check each octet with the calculator in programmer mode, or the terminal commands from lesson 1." },
+        { code: "10.20.30.40\n  = 00001010.00010100.00011110.00101000\n\n11000000.00000000.00000010.10000001\n  = 192.0.2.129", lang: "text" },
+        { tip: "The answers are in the box above. Cover it while you work, and look only to check." },
+      ],
+    },
+  ],
+  checklist: [
+    { id: "octets", text: "Say how many bits are in an IPv4 address and in each of its four numbers, and why no number can be above 255." },
+    { id: "tobin", text: "Convert 10.20.30.40 to binary on paper." },
+    { id: "todec", text: "Convert 11000000.00000000.00000010.10000001 to decimal on paper." },
+    { id: "parts", text: "In 192.168.1.23 with a 24-bit network part, say which part is the network and which is the host, and name the network and broadcast addresses." },
+    { id: "classes", text: "Say which class 172.16.5.4 would have been in, and why classes are no longer used to size networks." },
+  ],
+};

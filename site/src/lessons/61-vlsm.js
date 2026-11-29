@@ -1,0 +1,131 @@
+export default {
+  id: "61-vlsm",
+  number: 61,
+  title: "VLSM: right-sized subnets",
+  track: "Subnetting",
+  summary: "Carve one /24 into subnets of different sizes for a real office: staff, guest Wi-Fi, servers, printers and two router links. Sort the needs biggest first, size each one, place them in order, and see why the order matters.",
+  kind: "exercise",
+  learn: [
+    "Why equal-sized subnets waste addresses or do not fit",
+    "What VLSM is",
+    "How to size each subnet from its host count",
+    "Why subnets are placed biggest first",
+    "How to check a VLSM plan for overlaps",
+  ],
+  intro: [
+    { p: "Lesson 59 split a block into equal pieces. Real offices are not equal: one department has a hundred people, a printer network has ten devices, and a router link needs exactly two addresses. Giving every one the same size either wastes addresses or leaves the biggest one short." },
+    { p: "Think of cutting a cake for a party where some guests want a big slice and some a small one. You cut the big slices first, then fit the small ones into what is left. VLSM, variable length subnet masking, cuts an address block the same way." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "r1", label: "R1", kind: "router", x: 640, y: 320 },
+      { id: "staff", label: "Staff, 100", kind: "switch", x: 0, y: 0 },
+      { id: "guests", label: "Guest Wi-Fi, 50", kind: "ap", x: 0, y: 320 },
+      { id: "servers", label: "Servers, 20", kind: "server", x: 0, y: 640 },
+      { id: "printers", label: "Printers, 10", kind: "printer", x: 640, y: 800 },
+      { id: "r2", label: "R2", kind: "router", x: 1280, y: 160 },
+      { id: "r3", label: "R3", kind: "router", x: 1280, y: 480 },
+    ],
+    links: [
+      { from: "staff", to: "r1", medium: "copper" },
+      { from: "guests", to: "r1", medium: "copper" },
+      { from: "servers", to: "r1", medium: "copper" },
+      { from: "printers", to: "r1", medium: "copper" },
+      { from: "r1", to: "r2", medium: "fiber" },
+      { from: "r1", to: "r3", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Uneven",
+      caption: "The office has 192.168.10.0/24 and needs six networks: staff with 100 devices, guest Wi-Fi with 50, servers with 20, printers with 10, and two links to other routers with 2 each.",
+      show: ["r1", "staff", "guests", "servers", "printers", "r2", "r3"],
+      highlight: ["r1"],
+      facts: [{ label: "Need", value: "six networks" }, { label: "Subnet", value: "one /24 to share" }],
+      detail: [
+        { p: "Equal subnets cannot do this. Six subnets need 3 borrowed bits, giving /27s of 30 hosts each: far too small for staff. Four /26s of 62 would still not fit staff and would not be enough networks. Each network needs its own size." },
+      ],
+    },
+    {
+      title: "VLSM",
+      caption: "VLSM means using different masks for different subnets cut from the same block. Each network gets the smallest block that fits it, so very little is wasted.",
+      show: ["r1", "staff", "guests", "servers", "printers", "r2", "r3"],
+      highlight: ["staff", "printers"],
+      facts: [{ label: "Need", value: "different sizes" }, { label: "Subnet", value: "different masks" }],
+      detail: [
+        { p: "VLSM is normal practice today; classful and equal-only subnetting are history. Modern routing protocols such as OSPF carry the mask with every route, so routers understand subnets of any size side by side." },
+      ],
+    },
+    {
+      title: "Sort, size",
+      caption: "List the needs from biggest to smallest, and find the smallest prefix for each, using the host counts from lesson 58: 100 needs /25, 50 needs /26, 20 needs /27, 10 needs /28, and each link needs /30.",
+      show: ["r1", "staff", "guests", "servers", "printers", "r2", "r3"],
+      highlight: ["r1"],
+      facts: [{ label: "Need", value: "biggest first" }, { label: "Subnet", value: "/25 to /30" }],
+      detail: [
+        { code: "staff      100   /25   126 hosts   block 128\nguests      50   /26    62 hosts   block 64\nservers     20   /27    30 hosts   block 32\nprinters    10   /28    14 hosts   block 16\nlink R1-R2   2   /30     2 hosts   block 4\nlink R1-R3   2   /30     2 hosts   block 4", lang: "text" },
+        { p: "Count every device that needs an address, including the router's own interface in each network, which is one of the hosts. Leave some room for growth if the plan is tight." },
+      ],
+    },
+    {
+      title: "Staff",
+      caption: "Place the biggest first, at the start of the block: staff get 192.168.10.0/25, addresses .0 to .127. Hosts .1 to .126, broadcast .127. The next free address is .128.",
+      show: ["r1", "staff"],
+      highlight: ["staff"],
+      facts: [{ label: "Need", value: "staff, 100" }, { label: "Subnet", value: "192.168.10.0/25" }],
+      detail: [
+        { p: "Keep a running note of the next free address. After each subnet it moves on by that subnet's block size." },
+      ],
+    },
+    {
+      title: "Guests",
+      caption: "Next biggest: guest Wi-Fi gets 192.168.10.128/26, addresses .128 to .191. Hosts .129 to .190, broadcast .191. The next free address is .192.",
+      show: ["r1", "guests"],
+      highlight: ["guests"],
+      facts: [{ label: "Need", value: "guests, 50" }, { label: "Subnet", value: "192.168.10.128/26" }],
+      detail: [
+        { p: "128 is a multiple of 64, so a /26 can start there. Every subnet must start on a multiple of its own block size; that rule is why the order matters, as step 7 shows." },
+      ],
+    },
+    {
+      title: "Small ones",
+      caption: "Servers get 192.168.10.192/27, .192 to .223. Printers get 192.168.10.224/28, .224 to .239. The links get 192.168.10.240/30 and 192.168.10.244/30. Addresses .248 to .255 are left spare.",
+      show: ["r1", "servers", "printers", "r2", "r3"],
+      highlight: ["servers", "printers", "r2", "r3"],
+      facts: [{ label: "Need", value: "servers, printers, links" }, { label: "Subnet", value: "/27, /28, /30, /30" }],
+      detail: [
+        { code: "192.168.10.0/25     staff      .1 - .126     bcast .127\n192.168.10.128/26   guests     .129 - .190   bcast .191\n192.168.10.192/27   servers    .193 - .222   bcast .223\n192.168.10.224/28   printers   .225 - .238   bcast .239\n192.168.10.240/30   R1-R2      .241 - .242   bcast .243\n192.168.10.244/30   R1-R3      .245 - .246   bcast .247\n192.168.10.248/29   spare", lang: "text" },
+        { p: "Check for overlaps by reading down the list: each subnet starts exactly one after the previous broadcast. Nothing overlaps, and all six fit in one /24 with a little room left." },
+      ],
+    },
+    {
+      title: "Why order",
+      caption: "Placing small subnets first can break the plan. If the printers took .0/28, the staff /25 could not start at .16, because a /25 must start at .0 or .128. Biggest first keeps every block on its boundary.",
+      show: ["r1", "staff", "printers"],
+      highlight: ["staff", "printers"],
+      facts: [{ label: "Need", value: "alignment" }, { label: "Subnet", value: "start on a multiple" }],
+      detail: [
+        { p: "Biggest first means each new subnet always starts on a multiple of its own size, with no gaps. Smaller-first plans either leave unusable holes or need the larger subnets moved, which is painful once devices are using the addresses." },
+      ],
+    },
+    {
+      title: "Your turn",
+      caption: "Plan 10.5.0.0/24 for: Sales with 60 hosts, Support with 28, a Lab with 12, and one router link. Sort, size and place each one, then check in the box below.",
+      show: ["r1", "staff", "guests", "servers", "printers", "r2", "r3"],
+      highlight: [],
+      facts: [{ label: "Need", value: "your plan" }, { label: "Subnet", value: "pen and paper" }],
+      detail: [
+        { p: "Cover the answers while you work:" },
+        { code: "Sales    60   /26   10.5.0.0/26     .1 - .62     bcast .63\nSupport  28   /27   10.5.0.64/27    .65 - .94    bcast .95\nLab      12   /28   10.5.0.96/28    .97 - .110   bcast .111\nlink      2   /30   10.5.0.112/30   .113 - .114  bcast .115\nspare from 10.5.0.116", lang: "text" },
+        { warn: "For the exam: VLSM uses different prefix lengths within one block. Size each subnet with the smallest prefix whose usable hosts fit, allocate the largest first, start each subnet on a multiple of its block size, and use /30 (or /31) for point-to-point links." },
+      ],
+    },
+  ],
+  checklist: [
+    { id: "why", text: "Explain why equal-sized subnets do not fit an office with very different network sizes." },
+    { id: "size", text: "Choose the prefix for networks of 100, 50, 20, 10 and 2 hosts." },
+    { id: "order", text: "Explain why subnets are allocated biggest first." },
+    { id: "plan", text: "Complete the VLSM plan for 10.5.0.0/24 and check it." },
+    { id: "overlap", text: "Check your plan for overlaps: each subnet should start one after the previous broadcast." },
+  ],
+};

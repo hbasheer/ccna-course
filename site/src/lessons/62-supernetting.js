@@ -1,0 +1,131 @@
+export default {
+  id: "62-supernetting",
+  number: 62,
+  title: "Supernetting and route summarisation",
+  track: "Subnetting",
+  summary: "Turn four /24 networks into one /22 route: write the networks in binary, find the bits they share, check the block is aligned, and see why summarising too loosely sends traffic into networks that do not exist. Then find summaries for three sets yourself.",
+  kind: "exercise",
+  learn: [
+    "What a summary route is and why routers use them",
+    "How to find the summary of a set of networks in binary",
+    "Why the networks must line up on a block boundary",
+    "What goes wrong when a summary covers networks that do not exist",
+    "What supernetting means",
+  ],
+  intro: [
+    { p: "Subnetting splits one block into smaller ones. Summarisation does the opposite: it describes several networks with one shorter prefix. A branch office with four networks can then be reached through one routing table line instead of four." },
+    { p: "Think of a postcode. A sorting office far away does not need to know every street in a town; it only needs to know that every postcode starting with the town's code goes to that town. A summary route is that shortened code." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "r1", label: "R1, head office", kind: "router", x: 0, y: 320 },
+      { id: "r2", label: "R2, branch", kind: "router", x: 480, y: 320 },
+      { id: "n0", label: "172.16.0.0/24", kind: "switch", x: 960, y: 0 },
+      { id: "n1", label: "172.16.1.0/24", kind: "switch", x: 1280, y: 213 },
+      { id: "n2", label: "172.16.2.0/24", kind: "switch", x: 1280, y: 427 },
+      { id: "n3", label: "172.16.3.0/24", kind: "switch", x: 960, y: 640 },
+    ],
+    links: [
+      { from: "r1", to: "r2", medium: "fiber" },
+      { from: "r2", to: "n0", medium: "copper" },
+      { from: "r2", to: "n1", medium: "copper" },
+      { from: "r2", to: "n2", medium: "copper" },
+      { from: "r2", to: "n3", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Four routes",
+      caption: "The branch router R2 has four networks: 172.16.0.0/24 to 172.16.3.0/24. Without summarisation, the head office router R1 needs four routing table lines for them, all pointing the same way, to R2.",
+      show: ["r1", "r2", "n0", "n1", "n2", "n3"],
+      highlight: ["r1"],
+      facts: [{ label: "Networks", value: "four /24s" }, { label: "Summary", value: "not yet" }],
+      detail: [
+        { p: "Four lines are no problem. But a large company may have hundreds of branches with dozens of networks each, and the internet has around a million routes. Every line costs memory and time, and every change to a network makes routers recalculate." },
+      ],
+    },
+    {
+      title: "One route",
+      caption: "A summary route covers all four networks with one line: 172.16.0.0/22. R1 sends anything inside it to R2, and R2, which knows the four individual networks, delivers it.",
+      show: ["r1", "r2", "n0", "n1", "n2", "n3"],
+      highlight: ["r1", "r2"],
+      flow: { from: "r1", to: "r2", label: "172.16.0.0/22", tone: "request" },
+      facts: [{ label: "Networks", value: "four /24s" }, { label: "Summary", value: "172.16.0.0/22" }],
+      detail: [
+        { p: "A summary is also called an aggregate route. It works because of the longest-match rule from lesson 66: a router uses the most specific route it has, so R2 still uses its four /24s while R1 is happy with one /22." },
+      ],
+    },
+    {
+      title: "In binary",
+      caption: "To find the summary, write the octet that differs in binary. The first two octets, 172.16, are the same. The third octets 0, 1, 2 and 3 share their first six bits, 000000; only the last two bits differ.",
+      show: ["r2", "n0", "n1", "n2", "n3"],
+      highlight: ["n0", "n1", "n2", "n3"],
+      facts: [{ label: "Networks", value: "third octet 0 to 3" }, { label: "Summary", value: "6 bits in common" }],
+      detail: [
+        { code: "0 = 000000|00\n1 = 000000|01\n2 = 000000|10\n3 = 000000|11\n    common  differ", lang: "text" },
+        { p: "The summary keeps the bits that are the same in every network, and treats the rest as host bits. Stop at the first bit where any network differs." },
+      ],
+    },
+    {
+      title: "Count",
+      caption: "Count the shared bits: 8 in the first octet, 8 in the second and 6 in the third, so 22. The summary is the common bits followed by zeros: 172.16.0.0/22, mask 255.255.252.0.",
+      show: ["r1", "r2", "n0", "n1", "n2", "n3"],
+      highlight: ["r2"],
+      facts: [{ label: "Networks", value: "8 + 8 + 6 bits" }, { label: "Summary", value: "/22 = 255.255.252.0" }],
+      detail: [
+        { p: "Check with the magic number from lesson 60: a /22 has 6 ones in the third octet, mask 252, magic number 4. 172.16.0.0/22 covers third octets 0 to 3, exactly the four networks." },
+        { code: "8 + 8 + 6 = 22\n172.16.0.0/22   covers 172.16.0.0 - 172.16.3.255", lang: "text" },
+      ],
+    },
+    {
+      title: "Aligned",
+      caption: "A clean summary needs the networks to line up on a block boundary. 172.16.1.0 to 172.16.4.0 are also four networks, but no /22 covers exactly them, because a /22 must start at a multiple of 4: 0, 4, 8 and so on.",
+      show: ["r2", "n0", "n1", "n2", "n3"],
+      highlight: ["n1"],
+      facts: [{ label: "Networks", value: "1 to 4" }, { label: "Summary", value: "no exact /22" }],
+      detail: [
+        { p: "The smallest single summary for 1 to 4 would be 172.16.0.0/21, covering 0 to 7: twice as much as needed. This is why good IP plans, like the ones in lessons 37 and 61, give each site a block that starts on a boundary." },
+      ],
+    },
+    {
+      title: "Too loose",
+      caption: "A summary that covers networks that do not exist can send traffic into a black hole. If R1 used 172.16.0.0/16, packets for 172.16.200.5, a network R1 has no other route for, would also be sent to R2, which has nowhere to put them.",
+      show: ["r1", "r2", "n0", "n1", "n2", "n3"],
+      highlight: ["r1"],
+      flow: { from: "r1", to: "r2", label: "wrong traffic", tone: "request" },
+      facts: [{ label: "Networks", value: "four /24s" }, { label: "Summary", value: "/16 is too loose" }],
+      detail: [
+        { p: "Always pick the longest prefix, the smallest block, that still covers every network. Summarising is a trade-off: smaller tables against precision." },
+      ],
+    },
+    {
+      title: "Supernetting",
+      caption: "Joining several smaller blocks, such as four aligned /24s, into one bigger block with a shorter prefix, such as a /22, is often called supernetting. Providers do it on a huge scale to keep the internet's routing tables manageable.",
+      show: ["r1", "r2", "n0", "n1", "n2", "n3"],
+      highlight: ["r1", "r2"],
+      facts: [{ label: "Networks", value: "several /24s" }, { label: "Summary", value: "one supernet" }],
+      detail: [
+        { p: "Summaries also make networks more stable: if one of the branch networks goes up and down, R1 does not notice, because the /22 summary stays the same. Lesson 72 shows OSPF using areas partly for this reason." },
+      ],
+    },
+    {
+      title: "Your turn",
+      caption: "Find the best summary for each set, on paper, then check below: 10.1.4.0/24 to 10.1.7.0/24; 192.168.16.0/24 to 192.168.23.0/24; and 172.20.8.0/24 with 172.20.9.0/24.",
+      show: ["r1", "r2", "n0", "n1", "n2", "n3"],
+      highlight: [],
+      facts: [{ label: "Networks", value: "three sets" }, { label: "Summary", value: "pen and paper" }],
+      detail: [
+        { p: "Cover the answers while you work:" },
+        { code: "1  4 = 000001|00 ... 7 = 000001|11   6 common bits\n   10.1.4.0/22\n2  16 = 00010|000 ... 23 = 00010|111  5 common bits\n   192.168.16.0/21\n3  8 = 0000100|0, 9 = 0000100|1      7 common bits\n   172.20.8.0/23", lang: "text" },
+        { warn: "For the exam: to summarise, write the differing octet in binary, count the bits common to every network, and keep them, with the rest set to zero. The best summary is the longest prefix that still covers every network; if the networks are not aligned, it will also cover some unneeded addresses." },
+      ],
+    },
+  ],
+  checklist: [
+    { id: "why", text: "Explain why routers use summary routes." },
+    { id: "method", text: "Describe how to find a summary in binary." },
+    { id: "four", text: "Show that 172.16.0.0/24 to 172.16.3.0/24 summarise to 172.16.0.0/22." },
+    { id: "align", text: "Explain why 172.16.1.0/24 to 172.16.4.0/24 have no exact /22 summary." },
+    { id: "sets", text: "Find the summaries for the three sets in the last step." },
+  ],
+};

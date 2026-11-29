@@ -1,6 +1,6 @@
 import { h } from "../dom.js";
 import { isLessonComplete } from "../progress.js";
-import { progressCount } from "../shell.js";
+import { groupByTrack, progressCount } from "../shell.js";
 import { currentLang, prose, proseAttrs, t } from "../i18n.js";
 
 function lessonState(lesson, progress) {
@@ -11,26 +11,59 @@ function lessonState(lesson, progress) {
   return { text: t("stateNotStarted"), cls: "" };
 }
 
-function lessonCard(lesson, progress) {
+const isStarted = (lesson, progress) => {
+  const state = progress.lessons[lesson.id];
+  return Boolean(state?.seenSteps?.length || state?.checked?.length);
+};
+
+const lessonNumber = (lesson) => String(lesson.number).padStart(2, "0");
+
+function lessonRow(lesson, progress) {
   const state = lessonState(lesson, progress);
-  const { done, total, unit } = progressCount(lesson, progress);
   return h(
     "li",
     null,
     h(
       "a",
-      { class: `lesson-card ${state.cls}`.trim(), href: `#/lesson/${lesson.id}` },
-      h("span", { class: "lesson-card-number", "aria-hidden": "true" }, String(lesson.number).padStart(2, "0")),
-      h("span", { class: "lesson-card-track" }, t("track", lesson.track)),
-      h("span", { class: "lesson-card-title", ...proseAttrs(lesson.title) }, h("span", { class: "sr-only", lang: currentLang() }, t("lessonPrefix", lesson.number)), prose(lesson.title)),
-      h("span", { class: "lesson-card-summary", ...proseAttrs(lesson.summary) }, prose(lesson.summary)),
+      { class: `lesson-row ${state.cls}`.trim(), href: `#/lesson/${lesson.id}` },
+      h("span", { class: "lesson-row-number", "aria-hidden": "true" }, lessonNumber(lesson)),
       h(
         "span",
-        { class: "lesson-card-foot" },
-        h("span", { class: "lesson-card-state" }, state.text),
-        h("span", { class: "lesson-card-count" }, t("unitCount", done, total, unit)),
+        { class: "lesson-row-main" },
+        h("span", { class: "lesson-row-title", ...proseAttrs(lesson.title) }, h("span", { class: "sr-only", lang: currentLang() }, t("lessonPrefix", lesson.number)), prose(lesson.title)),
+        h("span", { class: "lesson-row-summary", ...proseAttrs(lesson.summary) }, prose(lesson.summary)),
       ),
+      h("span", { class: `lesson-row-kind kind-${lesson.kind}` }, t("lessonKind", lesson.kind)),
+      h("span", { class: "lesson-row-state", title: state.text }, h("span", { class: "sr-only" }, state.text)),
     ),
+  );
+}
+
+function trackSection([track, lessons], progress, index) {
+  const done = lessons.filter((l) => isLessonComplete(l, progress)).length;
+  const headingId = `track-${index}`;
+  return h(
+    "section",
+    { class: "home-track", "aria-labelledby": headingId },
+    h(
+      "header",
+      { class: "home-track-head" },
+      h("h2", { class: "home-track-name", id: headingId }, t("track", track)),
+      h("span", { class: "home-track-count" }, t("trackProgress", done, lessons.length)),
+    ),
+    h("ol", { class: "lesson-rows" }, lessons.map((l) => lessonRow(l, progress))),
+  );
+}
+
+function nextStep(lessons, progress) {
+  const next = lessons.find((l) => !isLessonComplete(l, progress));
+  if (!next) return null;
+  const label = isStarted(next, progress) ? t("homeContinue") : t("homeStart");
+  return h(
+    "a",
+    { class: "button button-primary home-next", href: `#/lesson/${next.id}` },
+    h("span", null, label),
+    h("span", { class: "home-next-lesson", ...proseAttrs(next.title) }, `${lessonNumber(next)} `, prose(next.title)),
   );
 }
 
@@ -71,15 +104,20 @@ export function renderHome(shell, { lessons, progress }) {
       intro,
       h(
         "div",
-        { class: "home-progress" },
-        h("span", { class: "home-progress-label" }, t("homeProgress", done, lessons.length)),
+        { class: "home-bar" },
+        nextStep(lessons, progress),
         h(
-          "span",
-          { class: "meter meter-wide", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": percent, "aria-label": t("courseProgress") },
-          h("span", { style: `width:${percent}%` }),
+          "div",
+          { class: "home-progress" },
+          h("span", { class: "home-progress-label" }, t("homeProgress", done, lessons.length)),
+          h(
+            "span",
+            { class: "meter meter-wide", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": percent, "aria-label": t("courseProgress") },
+            h("span", { style: `width:${percent}%` }),
+          ),
         ),
       ),
-      h("ol", { class: "lesson-cards" }, lessons.map((l) => lessonCard(l, progress))),
+      groupByTrack(lessons).map((group, i) => trackSection(group, progress, i)),
     ),
   );
 }

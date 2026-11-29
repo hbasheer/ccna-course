@@ -2,6 +2,7 @@ import { inlineCode } from "./dom.js";
 
 const LANG_KEY = "ccna-lang";
 const LANGS = ["en", "ar"];
+const ltr = (text) => `\u2066${text}\u2069`;
 
 const arCount = (n, [one, two, plural, accusative, genitive]) => {
   if (n === 1) return one;
@@ -50,7 +51,11 @@ export const STRINGS = {
     stateStarted: "Started",
     stateNotStarted: "Not started",
     statePartial: (done, total, unit) => `${done} of ${total} ${EN_UNITS[unit]}`,
-    unitCount: (done, total, unit) => `${done}/${total} ${EN_UNITS[unit]}`,
+    githubProfile: "hbasheer on GitHub",
+    homeStart: "Start",
+    homeContinue: "Continue",
+    trackProgress: (done, n) => `${done} / ${n}`,
+    lessonKind: (kind) => ({ lab: "Lab", exercise: "Exercise", walkthrough: "Walkthrough" })[kind],
     lessonPrefix: (n) => `Lesson ${n}: `,
     notFoundTitle: "Not found",
     notFoundHeading: "Nothing at this address",
@@ -150,7 +155,11 @@ export const STRINGS = {
     stateStarted: "بدأته",
     stateNotStarted: "لم تبدأ بعد",
     statePartial: (done, total, unit) => `${AR_UNITS[unit]}: ${done} من ${total}`,
-    unitCount: (done, total, unit) => `${AR_UNITS[unit]} ${done}/${total}`,
+    githubProfile: `${ltr("hbasheer")} على GitHub`,
+    homeStart: "ابدأ",
+    homeContinue: "تابع",
+    trackProgress: (done, n) => ltr(`${done} / ${n}`),
+    lessonKind: (kind) => ({ lab: "مختبر", exercise: "تمرين", walkthrough: "شرح" })[kind],
     lessonPrefix: (n) => `الدرس ${n}: `,
     notFoundTitle: "غير موجود",
     notFoundHeading: "لا شيء في هذا العنوان",

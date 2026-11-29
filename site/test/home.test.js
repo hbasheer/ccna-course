@@ -18,6 +18,6 @@ describe("home page", () => {
     const shell = createShell(root, { storage });
     const progress = loadProgress(storage);
     expect(() => renderHome(shell, { lessons, progress })).not.toThrow();
-    expect(root.querySelectorAll(".lesson-card")).toHaveLength(lessons.length);
+    expect(root.querySelectorAll(".lesson-row")).toHaveLength(lessons.length);
   });
 });

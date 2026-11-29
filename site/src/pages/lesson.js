@@ -437,11 +437,19 @@ export function renderLesson(shell, { lesson, progress: initialProgress, storage
     introOpen = false;
     showStep(stepper.index);
   };
-  const backButton = h("button", { type: "button", class: "button button-quiet", onclick: () => stepper.prev() }, t("back"));
+  const backButton = h("button", {
+    type: "button",
+    class: "button button-quiet",
+    onclick: () => {
+      stepper.prev();
+      revealDiagram();
+    },
+  }, t("back"));
   const nextButton = h("button", {
     type: "button",
     class: "button button-primary",
     onclick: () => {
+      revealDiagram();
       if (introOpen) {
         startLesson();
       } else if (stepper.index === lesson.steps.length - 1) {
@@ -466,18 +474,25 @@ export function renderLesson(shell, { lesson, progress: initialProgress, storage
       )
     : null;
 
-  shell.panel.replaceChildren(
-    h(
-      "section",
-      { class: "step-card", "aria-label": t("currentStep") },
-      h("div", { class: "step-card-head" }, stepCounter, toneTag),
-      caption,
-      detail,
-      h("div", { class: "step-actions" }, backButton, nextButton),
-    ),
-    learn,
+  const stepCard = h(
+    "section",
+    { class: "step-card", "aria-label": t("currentStep") },
+    h("div", { class: "step-card-head" }, stepCounter, toneTag),
+    caption,
+    detail,
+    h("div", { class: "step-actions" }, backButton, nextButton),
   );
+  shell.panel.replaceChildren(stepCard, learn);
   shell.setPanel(true);
+
+  // On a phone the panel sits below the whole walkthrough, so the step text would come after the exchange.
+  const narrow = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 959px)") : null;
+  const placeStepCard = () => (narrow?.matches ? canvasCard.after(stepCard) : shell.panel.prepend(stepCard));
+  narrow?.addEventListener("change", placeStepCard);
+  function revealDiagram() {
+    if (narrow?.matches && canvasCard.getBoundingClientRect().top < 0) canvasCard.scrollIntoView({ block: "start" });
+  }
+  placeStepCard();
 
   const diagram = createDiagram(canvas, lesson.diagram, {
     onArrival: (arrived) => exchange.arrived(arrived),
@@ -585,6 +600,7 @@ export function renderLesson(shell, { lesson, progress: initialProgress, storage
   return {
     destroy() {
       document.removeEventListener("keydown", onKey);
+      narrow?.removeEventListener("change", placeStepCard);
       diagram.destroy();
     },
     snapshot: () => ({

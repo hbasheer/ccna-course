@@ -13,6 +13,25 @@ import cablesAndMedia from "./11-cables-and-media.js";
 import networkSizes from "./12-network-sizes.js";
 import specialNetworks from "./13-special-networks.js";
 import clientServerP2p from "./14-client-server-p2p.js";
+import networkDevices from "./15-network-devices.js";
+import hubsSwitches from "./16-hubs-switches.js";
+import routersModems from "./17-routers-modems.js";
+import apsFirewallsPoe from "./18-aps-firewalls-poe.js";
+import homeRouter from "./19-home-router.js";
+import osiLower from "./20-osi-lower.js";
+import osiUpper from "./21-osi-upper.js";
+import tcpipModel from "./22-tcpip-model.js";
+import tcp from "./23-tcp.js";
+import udpIcmp from "./24-udp-icmp.js";
+import httpWebsocket from "./25-http-websocket.js";
+import tls from "./26-tls.js";
+import sshTelnet from "./27-ssh-telnet.js";
+import fileTransfer from "./28-file-transfer.js";
+import email from "./29-email.js";
+import time from "./30-time.js";
+import dns from "./31-dns.js";
+import dnsRecordsResolvers from "./32-dns-records-resolvers.js";
+import dhcp from "./33-dhcp.js";
 
 export const lessons = [
   startHere,
@@ -30,4 +49,23 @@ export const lessons = [
   networkSizes,
   specialNetworks,
   clientServerP2p,
+  networkDevices,
+  hubsSwitches,
+  routersModems,
+  apsFirewallsPoe,
+  homeRouter,
+  osiLower,
+  osiUpper,
+  tcpipModel,
+  tcp,
+  udpIcmp,
+  httpWebsocket,
+  tls,
+  sshTelnet,
+  fileTransfer,
+  email,
+  time,
+  dns,
+  dnsRecordsResolvers,
+  dhcp,
 ];

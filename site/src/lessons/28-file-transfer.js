@@ -1,0 +1,152 @@
+export default {
+  id: "28-file-transfer",
+  number: 28,
+  title: "Moving files: FTP, SFTP, TFTP and SCP",
+  track: "Core protocols",
+  summary: "Compare four ways to copy a file across a network on ports, passwords and encryption, and see why routers still save their settings with the oldest and simplest of them, TFTP.",
+  kind: "walkthrough",
+  learn: [
+    "How FTP works, with its two connections, and why it is unsafe",
+    "How SFTP and SCP use SSH to copy files securely",
+    "What TFTP is, and why it has no passwords",
+    "Why network devices still use TFTP and FTP",
+    "The port, transport and security of each, for the exam",
+  ],
+  intro: [
+    { p: "Copying files is one of the oldest jobs on any network. Over the years four common protocols have grown up for it, each with its own trade-off between simplicity and safety." },
+    { p: "Think of four ways to send a parcel: an open van anyone can look into, a locked van, a quick locked courier for a single box, and a postcard with no envelope at all. Network engineers use all four, for different reasons." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Laptop", kind: "laptop", x: 0, y: 0 },
+      { id: "switch", label: "Switch", kind: "switch", x: 320, y: 320 },
+      { id: "server", label: "File server", kind: "server", x: 640, y: 0 },
+      { id: "tftp", label: "Backup server", kind: "server", x: 640, y: 640 },
+      { id: "router", label: "Router R1", kind: "router", x: 960, y: 320 },
+    ],
+    links: [
+      { from: "laptop", to: "switch", medium: "copper" },
+      { from: "server", to: "switch", medium: "copper" },
+      { from: "tftp", to: "switch", medium: "copper" },
+      { from: "switch", to: "router", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Four ways",
+      caption: "The laptop copies files with the file server, and router R1 saves its settings to the backup server. Four protocols could do these jobs: FTP, SFTP, SCP and TFTP.",
+      show: ["laptop", "switch", "server", "tftp", "router"],
+      highlight: ["server", "tftp"],
+      facts: [{ label: "Protocol", value: "four of them" }, { label: "Port", value: "different ports" }],
+      detail: [
+        { p: "Each one is a client and server protocol, the pattern from lesson 5: one side runs a server program that holds the files, and the other side connects with a client to upload or download." },
+      ],
+    },
+    {
+      title: "FTP",
+      caption: "FTP, the File Transfer Protocol, logs in with a username and password, lets you list folders, and uploads and downloads files. It uses two TCP connections: port 21 for commands and a second one for the data.",
+      show: ["laptop", "switch", "server"],
+      highlight: ["server"],
+      flow: { from: "laptop", to: "server", label: "TCP port 21", tone: "request" },
+      facts: [{ label: "Protocol", value: "FTP" }, { label: "Port", value: "TCP 21 and 20" }],
+      detail: [
+        { p: "The command connection stays open for the whole session. Each file or folder listing travels on a separate data connection. In the original active mode, the server opens that connection from its port 20; in passive mode, used by most clients today, the client opens it to a port the server names." },
+        { p: "Having two connections, one of them opened on a changing port, makes FTP awkward for firewalls and NAT, which is one reason it has fallen out of favour." },
+      ],
+    },
+    {
+      title: "In the clear",
+      caption: "FTP sends everything in plain text, including the password. Like Telnet in lesson 27, anyone on the path can read the login and the files themselves.",
+      show: ["laptop", "switch", "server"],
+      highlight: ["laptop", "server"],
+      flow: { from: "laptop", to: "server", label: "password visible", tone: "request" },
+      facts: [{ label: "Protocol", value: "FTP" }, { label: "Port", value: "TCP 21 and 20" }],
+      detail: [
+        { p: "A version called FTPS adds TLS encryption to FTP, the same TLS as HTTPS. It fixes the privacy problem but keeps the two-connection awkwardness. Most people now use SFTP instead." },
+      ],
+      http: {
+        request: "FTP, TCP 50133 > [[21]]\n  USER sam\n  PASS [[Tr4nsfer!9]]\n  RETR report.pdf",
+        response: "  230 Login successful.\n  150 Opening data connection for report.pdf",
+        note: "FTP commands and the password, readable by anyone on the path",
+      },
+    },
+    {
+      title: "SFTP",
+      caption: "SFTP, the SSH File Transfer Protocol, does everything FTP does, listing folders, uploading, downloading and resuming, inside an encrypted SSH session on TCP port 22. One connection, nothing readable.",
+      show: ["laptop", "switch", "server"],
+      highlight: ["server"],
+      flow: { from: "laptop", to: "server", label: "SSH, TCP 22", tone: "request" },
+      facts: [{ label: "Protocol", value: "SFTP" }, { label: "Port", value: "TCP 22" }],
+      detail: [
+        { p: "Despite the similar name, SFTP is not FTP with encryption added. It is a different protocol built on SSH from the start. Any server that accepts SSH logins can usually accept SFTP too, so there is often nothing extra to set up." },
+      ],
+    },
+    {
+      title: "SCP",
+      caption: "SCP, Secure Copy, also runs over SSH on port 22. It does one simple thing: copy a file from here to there, in one command. There is no folder browsing, just copy and finish.",
+      show: ["laptop", "switch", "server"],
+      highlight: ["laptop"],
+      flow: { from: "laptop", to: "server", label: "SSH, TCP 22", tone: "request" },
+      facts: [{ label: "Protocol", value: "SCP" }, { label: "Port", value: "TCP 22" }],
+      detail: [
+        { p: "SCP is popular for quick copies and scripts. Cisco routers and switches can act as an SCP server, so an engineer can copy a new software image onto a device securely. Recent versions of the scp command quietly use SFTP underneath, but it is still called SCP." },
+      ],
+    },
+    {
+      title: "TFTP",
+      caption: "TFTP, Trivial FTP, is the postcard. It uses UDP port 69, has no username or password, cannot list folders, and only sends or receives a file whose exact name you already know.",
+      show: ["switch", "tftp", "router"],
+      highlight: ["tftp"],
+      facts: [{ label: "Protocol", value: "TFTP" }, { label: "Port", value: "UDP 69" }],
+      detail: [
+        { p: "TFTP sends a file in small numbered blocks and waits for each one to be acknowledged before sending the next, so it handles its own reliability on top of UDP. It is so small that it fits inside the tiny start-up program of a device that has no full operating system loaded yet." },
+        { warn: "TFTP has no login and no encryption. Anyone who can reach a TFTP server can read or write files on it, so it should only run on a protected management network, and only while it is needed." },
+      ],
+    },
+    {
+      title: "Why routers",
+      caption: "Routers and switches still use TFTP to back up their settings and load software, and IP phones use it to fetch their settings when they start. Here R1 copies its settings to the backup server.",
+      show: ["switch", "tftp", "router"],
+      highlight: ["router", "tftp"],
+      flow: { from: "router", to: "tftp", label: "copy to TFTP", tone: "request" },
+      facts: [{ label: "Protocol", value: "TFTP" }, { label: "Port", value: "UDP 69" }],
+      detail: [
+        { p: "Every exclamation mark in the output is a block sent successfully. Lesson 41 explains the running configuration, and lesson 102 manages configurations and software with TFTP, FTP, SFTP and SCP on Cisco devices." },
+      ],
+      result: {
+        view: "terminal",
+        title: "R1",
+        where: "device:R1",
+        prompt: "R1#",
+        lines: [
+          "R1# copy running-config tftp:",
+          "Address or name of remote host []? 192.168.1.50",
+          "Destination filename [r1-confg]?",
+          "!!",
+          "[[1452 bytes copied in 0.084 secs (17286 bytes/sec)]]",
+        ],
+      },
+    },
+    {
+      title: "Side by side",
+      caption: "FTP: TCP 21 and 20, login, folders, no encryption. SFTP and SCP: TCP 22 over SSH, login, encrypted. TFTP: UDP 69, no login, no folders, no encryption, very small.",
+      show: ["laptop", "switch", "server", "tftp", "router"],
+      highlight: ["server", "tftp"],
+      facts: [{ label: "Protocol", value: "all four" }, { label: "Port", value: "21, 22, 69" }],
+      detail: [
+        { p: "For people copying files, use SFTP or SCP. For devices that need a quick, simple transfer on a trusted network, TFTP is still common. Plain FTP survives mainly on old systems and in exam questions." },
+      ],
+    },
+    {
+      title: "Exam traps",
+      caption: "What the CCNA exam asks about TFTP and FTP.",
+      show: ["laptop", "switch", "server", "tftp", "router"],
+      highlight: ["tftp", "server"],
+      facts: [{ label: "Protocol", value: "FTP and TFTP" }, { label: "Port", value: "exam facts" }],
+      detail: [
+        { warn: "FTP uses TCP ports 20 and 21, needs a username and password, and can list directories. TFTP uses UDP port 69, has no authentication and cannot list directories." },
+        { warn: "Neither FTP nor TFTP encrypts anything. Both are used to copy configuration files and IOS images to and from Cisco devices; SCP and SFTP are the secure choices." },
+      ],
+    },
+  ],
+};

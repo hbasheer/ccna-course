@@ -1,0 +1,147 @@
+export default {
+  id: "27-ssh-telnet",
+  number: 27,
+  title: "Remote control: Telnet and SSH",
+  track: "Core protocols",
+  summary: "Log in to a router from across the office twice: once with Telnet, where anyone listening can read the password, and once with SSH, where they see only noise.",
+  kind: "walkthrough",
+  learn: [
+    "Why engineers manage devices remotely",
+    "How Telnet works and why it is unsafe",
+    "How SSH protects a remote login",
+    "What a host key fingerprint is for",
+    "Which port each one uses, and what the exam asks",
+  ],
+  intro: [
+    { p: "Routers and switches usually sit in locked cupboards, sometimes in other buildings or countries. Walking up to each one with a cable would take all day. Instead, engineers log in to them over the network and type commands as if sitting in front of them." },
+    { p: "Two protocols do this job. Telnet is the old way: like shouting instructions across a crowded room. SSH is the modern way: like passing a sealed note that only the right person can open." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Engineer's laptop", kind: "laptop", x: 0, y: 0 },
+      { id: "hub", label: "Old hub", kind: "hub", x: 320, y: 320 },
+      { id: "spy", label: "Someone listening", kind: "attacker", x: 0, y: 640 },
+      { id: "switch", label: "Switch", kind: "switch", x: 640, y: 0 },
+      { id: "router", label: "Router R1", kind: "router", x: 960, y: 320 },
+    ],
+    links: [
+      { from: "laptop", to: "hub", medium: "copper" },
+      { from: "spy", to: "hub", medium: "copper" },
+      { from: "hub", to: "switch", medium: "copper" },
+      { from: "switch", to: "router", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "From a desk",
+      caption: "The engineer wants to check router R1's settings without leaving their desk. A remote login opens a text session on R1 over the network, and every command typed runs on R1.",
+      show: ["laptop", "hub", "switch", "router"],
+      highlight: ["laptop", "router"],
+      flow: { from: "laptop", to: "router", label: "remote login", tone: "request" },
+      facts: [{ label: "Protocol", value: "remote login" }, { label: "On the wire", value: "commands and replies" }],
+      detail: [
+        { p: "The other way in is the console port, a socket on the device itself, used with a special cable when the device is new or the network is down. Lesson 42 sets up the console, and lesson 135 compares every way to manage a device." },
+        { p: "This office still has an old hub, and someone has plugged into it. Lesson 16 explained that a hub copies every frame to every port, so that person receives a copy of everything the engineer sends." },
+      ],
+    },
+    {
+      title: "Telnet",
+      caption: "Telnet is a remote login protocol from 1969. The laptop opens a TCP connection to port 23 on R1, R1 asks for a username and password, and the session begins.",
+      show: ["laptop", "hub", "switch", "router"],
+      highlight: ["router"],
+      flow: { from: "router", to: "laptop", label: "Username:", tone: "response" },
+      facts: [{ label: "Protocol", value: "Telnet" }, { label: "On the wire", value: "plain text" }],
+      detail: [
+        { p: "Telnet was designed when networks were small and everyone on them was trusted. It sends every character exactly as typed, with no scrambling at all. That includes the username and the password." },
+      ],
+    },
+    {
+      title: "Overheard",
+      caption: "The person on the hub runs a capture program and reads the session as it happens: the username, the password and every command. With that password, they can log in to R1 themselves.",
+      show: ["laptop", "hub", "spy", "switch", "router"],
+      highlight: ["spy"],
+      flow: { from: "hub", to: "spy", label: "copy of every frame", tone: "request" },
+      facts: [{ label: "Protocol", value: "Telnet" }, { label: "On the wire", value: "plain text" }],
+      detail: [
+        { p: "On a switched network, listening in takes a little more effort, such as sending fake ARP replies so other devices send their traffic through the listener, the weakness noted in lesson 9. But anyone between the laptop and the router can read Telnet, so the only safe answer is not to use it. Lesson 121 shows capture programs." },
+      ],
+      http: {
+        request: "Telnet, TCP 51022 > [[23]]\n  sent: admin\n  sent: [[Sk1pper42]]\n  sent: show running-config",
+        note: "What the listener sees: everything, as typed",
+      },
+    },
+    {
+      title: "SSH",
+      caption: "SSH, short for Secure Shell, does the same job over TCP port 22, but first sets up encryption, like the TLS handshake in lesson 26. Only then are the username, password and commands sent.",
+      show: ["laptop", "hub", "switch", "router"],
+      highlight: ["laptop", "router"],
+      flow: { from: "laptop", to: "router", label: "encrypted session", tone: "request" },
+      facts: [{ label: "Protocol", value: "SSH" }, { label: "On the wire", value: "encrypted" }],
+      detail: [
+        { p: "The two sides agree on a shared secret key with a key exchange, so an eavesdropper never sees it, and then encrypt everything with that key. SSH also checks every message for tampering, so nobody in between can change a command on the way." },
+      ],
+    },
+    {
+      title: "Only noise",
+      caption: "The person on the hub captures the SSH session too, but sees only scrambled bytes. They can tell that the laptop is talking to R1 on port 22, and nothing more.",
+      show: ["laptop", "hub", "spy", "switch", "router"],
+      highlight: ["spy"],
+      flow: { from: "hub", to: "spy", label: "copy of every frame", tone: "request" },
+      facts: [{ label: "Protocol", value: "SSH" }, { label: "On the wire", value: "encrypted" }],
+      detail: [
+        { p: "The IP addresses and port numbers are still visible, because routers and switches need them to deliver the packets. Only the contents are hidden." },
+      ],
+      http: {
+        request: "SSH, TCP 51188 > [[22]]\n  sent: 0x6a1f9c03e7b25d81...\n  sent: 0xd04e81aa5c39f2b6...\n  sent: 0x1b7703ce94d0a8e5...",
+        note: "What the listener sees: scrambled bytes",
+      },
+    },
+    {
+      title: "Host key",
+      caption: "The first time you connect, SSH shows the router's key fingerprint and asks if you trust it. Your laptop remembers it. If it ever changes, SSH warns you that something may be pretending to be R1.",
+      show: ["laptop", "hub", "switch", "router"],
+      highlight: ["router"],
+      facts: [{ label: "Protocol", value: "SSH" }, { label: "On the wire", value: "encrypted" }],
+      detail: [
+        { p: "A fingerprint is a short code made from the router's public key. Careful engineers check it against the one the device shows on its console. The warning can also appear for an innocent reason, such as the router being replaced or its keys regenerated, but it should always be checked before logging in." },
+      ],
+      result: {
+        view: "terminal",
+        title: "Terminal",
+        where: "host",
+        prompt: "you@laptop:~$",
+        lines: [
+          "you@laptop:~$ ssh admin@192.168.1.1",
+          "The authenticity of host '192.168.1.1 (192.168.1.1)' can't be established.",
+          "[[RSA key fingerprint is SHA256:Xr4p9mK2c1Qn8vB3tL6wH0yJ5sD7fG2aE9uI1oP4zN.]]",
+          "Are you sure you want to continue connecting (yes/no/[fingerprint])? yes",
+          "Warning: Permanently added '192.168.1.1' (RSA) to the list of known hosts.",
+          "admin@192.168.1.1's password:",
+          "",
+          "[[R1>]]",
+        ],
+      },
+    },
+    {
+      title: "More uses",
+      caption: "SSH is not only for typing commands. It also carries file copies, with SCP and SFTP in lesson 28, and it can log in with a key file instead of a password.",
+      show: ["laptop", "switch", "router"],
+      highlight: ["laptop", "router"],
+      facts: [{ label: "Protocol", value: "SSH" }, { label: "On the wire", value: "encrypted" }],
+      detail: [
+        { p: "The ssh command is built into Windows 10 and 11, macOS and Linux, so the same command works on all three. Linux and Unix servers are managed over SSH too. Cisco devices support SSH version 2, and version 1, which has known weaknesses, should be switched off; lesson 136 configures SSH on a router." },
+      ],
+    },
+    {
+      title: "Exam traps",
+      caption: "What the CCNA exam asks about Telnet and SSH.",
+      show: ["laptop", "hub", "spy", "switch", "router"],
+      highlight: ["router"],
+      facts: [{ label: "Protocol", value: "Telnet and SSH" }, { label: "On the wire", value: "exam facts" }],
+      detail: [
+        { warn: "Telnet uses TCP port 23 and sends everything, passwords included, in clear text. SSH uses TCP port 22 and encrypts the whole session. Both give the same command-line access." },
+        { warn: "When a question asks for secure remote management of a router or switch, the answer is SSH, version 2. Telnet is only acceptable in a closed lab." },
+      ],
+    },
+  ],
+};

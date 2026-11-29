@@ -1,0 +1,147 @@
+export default {
+  id: "24-udp-icmp",
+  number: 24,
+  title: "UDP and ICMP",
+  track: "Core protocols",
+  summary: "See UDP send data without a handshake or a check, find out why calls, games and DNS prefer it, compare it with TCP for the exam, and meet ICMP, the protocol that carries the network's error notes.",
+  kind: "walkthrough",
+  learn: [
+    "How UDP differs from TCP, and why it is faster",
+    "Which applications use UDP, and why",
+    "The TCP versus UDP comparison the exam expects",
+    "What ICMP is and what echo, unreachable and time exceeded messages mean",
+    "Why no reply to ping does not always mean a device is down",
+  ],
+  intro: [
+    { p: "TCP, from lesson 23, is registered post: every page numbered and confirmed. UDP, the User Datagram Protocol, is a postcard. You write it, drop it in the box, and move on. Usually it arrives. If it does not, nobody tells you." },
+    { p: "Alongside them works ICMP, the network's note-passing system. When a router cannot deliver a packet, ICMP is how it sends a note back saying why." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Laptop", kind: "laptop", x: 0, y: 0 },
+      { id: "r1", label: "Home router", kind: "router", x: 320, y: 320 },
+      { id: "r2", label: "Provider router", kind: "router", x: 640, y: 0 },
+      { id: "internet", label: "Internet", kind: "cloud", x: 960, y: 320 },
+      { id: "dns", label: "DNS server", kind: "server", x: 1280, y: 0 },
+      { id: "game", label: "Call server", kind: "server", x: 1280, y: 640 },
+    ],
+    links: [
+      { from: "laptop", to: "r1", medium: "wireless" },
+      { from: "r1", to: "r2", medium: "fiber" },
+      { from: "r2", to: "internet", medium: "fiber" },
+      { from: "internet", to: "dns", medium: "fiber" },
+      { from: "internet", to: "game", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Postcards",
+      caption: "UDP sends each piece of data as a datagram, straight away. No handshake, no sequence numbers, no acknowledgements, no resending. This is why UDP is called connectionless.",
+      show: ["laptop", "r1", "r2", "internet", "dns", "game"],
+      highlight: ["laptop"],
+      facts: [{ label: "Protocol", value: "UDP" }, { label: "Behaviour", value: "send and forget" }],
+      detail: [
+        { p: "UDP works at layer 4, like TCP, and uses port numbers the same way to reach the right program. Its header is tiny: just 8 bytes, holding the source port, destination port, length and a checksum. A damaged datagram is thrown away and not replaced." },
+      ],
+    },
+    {
+      title: "DNS asks",
+      caption: "The laptop asks a DNS server for an address. One small UDP datagram goes to port 53 and one comes back. With TCP, the handshake alone would take as long as the whole exchange.",
+      show: ["laptop", "r1", "r2", "internet", "dns"],
+      highlight: ["dns"],
+      flow: { from: "laptop", to: "dns", label: "UDP to port 53", tone: "request" },
+      facts: [{ label: "Protocol", value: "UDP" }, { label: "Behaviour", value: "one question, one answer" }],
+      detail: [
+        { p: "If the answer does not come back within a moment, the laptop simply asks again. For short questions like this, it is cheaper to let the program retry than to make every exchange reliable. Lesson 31 covers DNS." },
+      ],
+      http: {
+        request: "UDP 50212 > [[53]]\n  length: 41\n  DNS: www.example.com A?",
+        response: "UDP 53 > 50212\n  DNS: www.example.com A [[203.0.113.10]]",
+        note: "No handshake: question and answer, two datagrams",
+      },
+    },
+    {
+      title: "Late is lost",
+      caption: "In a video call, a piece of sound that arrives half a second late is useless; the moment has passed. UDP keeps the call flowing, and a tiny gap is better than a pause while TCP resends.",
+      show: ["laptop", "r1", "r2", "internet", "game"],
+      highlight: ["game"],
+      flow: { from: "game", to: "laptop", label: "voice and video", tone: "response" },
+      facts: [{ label: "Protocol", value: "UDP" }, { label: "Behaviour", value: "speed over perfection" }],
+      detail: [
+        { p: "Voice and video calls, online games and live streams use UDP, and so do DNS, DHCP (lesson 33), NTP (lesson 30), TFTP (lesson 28) and SNMP. The program on top can add its own checks where it needs them." },
+        { p: "Newer web traffic increasingly runs over UDP too, using a protocol called QUIC that puts TCP-style reliability and encryption on top of UDP. HTTP/3, in lesson 25, uses it." },
+      ],
+    },
+    {
+      title: "TCP vs UDP",
+      caption: "TCP: connection-oriented, reliable, ordered, with flow control, but slower and heavier. UDP: connectionless, best effort, no order or flow control, but fast and light.",
+      show: ["laptop", "dns", "game"],
+      highlight: ["laptop"],
+      facts: [{ label: "Protocol", value: "TCP and UDP" }, { label: "Behaviour", value: "careful or quick" }],
+      detail: [
+        { p: "TCP uses a three-way handshake, sequence numbers, acknowledgements, retransmission and windowing, with a header of 20 bytes or more. Use it when every byte must arrive: web pages, email, file transfer, remote login." },
+        { p: "UDP has none of those, with an 8-byte header. Use it when speed matters more than completeness, as in calls, games and streaming; for short question-and-answer exchanges such as DNS, DHCP and NTP; or when the program does its own checks, as TFTP does." },
+        { warn: "Best effort means UDP makes no promise of delivery. It does not mean UDP is unreliable in practice; most datagrams arrive. It means that if one is lost, UDP itself does nothing about it." },
+      ],
+    },
+    {
+      title: "ICMP",
+      caption: "ICMP, the Internet Control Message Protocol, carries short notes about delivery: is that device there, and why did my packet not arrive. It travels inside IP packets, without any ports.",
+      show: ["laptop", "r1", "r2", "internet"],
+      highlight: ["r1", "r2"],
+      facts: [{ label: "Protocol", value: "ICMP" }, { label: "Behaviour", value: "notes about delivery" }],
+      detail: [
+        { p: "ICMP is a helper of IP, so it is usually placed at layer 3, even though it rides inside an IP packet. Instead of ports, each message has a type and a code saying what it is about." },
+      ],
+    },
+    {
+      title: "Echo",
+      caption: "Ping, from lesson 7, sends ICMP echo requests. A device that receives one answers with an echo reply. Ping times the round trip and counts how many replies are missing.",
+      show: ["laptop", "r1", "r2", "internet", "dns"],
+      highlight: ["laptop", "dns"],
+      flow: { from: "laptop", to: "dns", label: "echo request", tone: "request" },
+      facts: [{ label: "Protocol", value: "ICMP" }, { label: "Behaviour", value: "echo request and reply" }],
+      detail: [
+        { p: "Echo is the simplest test that a device is reachable across the network. Lesson 150 covers ping in depth, including the extended ping on Cisco routers." },
+      ],
+      http: {
+        request: "IP 192.168.1.23 > 203.0.113.53\n  ICMP type 8: [[echo request]]",
+        response: "IP 203.0.113.53 > 192.168.1.23\n  ICMP type 0: [[echo reply]]",
+        note: "Ping in two messages",
+      },
+    },
+    {
+      title: "Unreachable",
+      caption: "The laptop sends to an address that does not exist. The provider router has no route for it, so it drops the packet and sends back an ICMP destination unreachable note.",
+      show: ["laptop", "r1", "r2"],
+      highlight: ["r2"],
+      flow: { from: "r2", to: "laptop", label: "destination unreachable", tone: "response" },
+      facts: [{ label: "Protocol", value: "ICMP" }, { label: "Behaviour", value: "cannot deliver" }],
+      detail: [
+        { p: "The code in the note says more: network unreachable when there is no route, host unreachable when the last router cannot find the device, and port unreachable when the device is there but no program is listening on that UDP port." },
+      ],
+    },
+    {
+      title: "Time exceeded",
+      caption: "Every router lowers a packet's time to live by one. If it reaches zero, the router drops the packet and sends back an ICMP time exceeded note. Here a packet sent with TTL 1 expires at the home router.",
+      show: ["laptop", "r1", "r2"],
+      highlight: ["r1"],
+      flow: { from: "r1", to: "laptop", label: "time exceeded", tone: "response" },
+      facts: [{ label: "Protocol", value: "ICMP" }, { label: "Behaviour", value: "TTL ran out" }],
+      detail: [
+        { p: "Time exceeded protects the network from packets going round in a loop, as lesson 17 described. Traceroute uses it on purpose: it sends packets with a TTL of 1, then 2, then 3, and each router that sends back a note reveals itself. Lesson 151 shows traceroute." },
+      ],
+    },
+    {
+      title: "Silence",
+      caption: "Many firewalls block ICMP, especially echo requests from the internet. So a ping with no reply might mean the device is down, or that a firewall stopped the ping while the device works fine.",
+      show: ["laptop", "r1", "r2", "internet", "dns", "game"],
+      highlight: ["laptop"],
+      facts: [{ label: "Protocol", value: "ICMP" }, { label: "Behaviour", value: "often filtered" }],
+      detail: [
+        { p: "Engineers treat a failed ping as a clue, not proof. If the website opens in a browser but does not answer ping, the website is up and its firewall ignores pings." },
+        { warn: "For the exam: TCP is reliable and connection-oriented, UDP is best effort and connectionless. Voice, video, DNS, DHCP, TFTP and SNMP use UDP. Ping uses ICMP echo request and echo reply, and traceroute relies on ICMP time exceeded." },
+      ],
+    },
+  ],
+};

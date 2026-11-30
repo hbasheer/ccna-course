@@ -146,6 +146,43 @@ import portSecurity from "./144-port-security.js";
 import dhcpSnoopingDai from "./145-dhcp-snooping-dai.js";
 import stormRaGuard from "./146-storm-ra-guard.js";
 import zeroTrust from "./147-zero-trust.js";
+import troubleshootingMethod from "./148-troubleshooting-method.js";
+import ipconfig from "./149-ipconfig.js";
+import ping from "./150-ping.js";
+import traceroute from "./151-traceroute.js";
+import nslookup from "./152-nslookup.js";
+import netstat from "./153-netstat.js";
+import speedtest from "./154-speedtest.js";
+import showCommands from "./155-show-commands.js";
+import clientConnectivity from "./156-client-connectivity.js";
+import commonIssues from "./157-common-issues.js";
+import cloudBasics from "./158-cloud-basics.js";
+import virtualNetworks from "./159-virtual-networks.js";
+import cloudRoutingVpn from "./160-cloud-routing-vpn.js";
+import cloudLbSecurityGroups from "./161-cloud-lb-security-groups.js";
+import awsAzureGcp from "./162-aws-azure-gcp.js";
+import whyAutomate from "./163-why-automate.js";
+import managementApproaches from "./164-management-approaches.js";
+import sdn from "./165-sdn.js";
+import overlayFabric from "./166-overlay-fabric.js";
+import json from "./167-json.js";
+import restApis from "./168-rest-apis.js";
+import yangNetconfRestconf from "./169-yang-netconf-restconf.js";
+import python from "./170-python.js";
+import netmikoNapalm from "./171-netmiko-napalm.js";
+import ansible from "./172-ansible.js";
+import terraformIac from "./173-terraform-iac.js";
+import aiMl from "./174-ai-ml.js";
+import agenticAi from "./175-agentic-ai.js";
+import observability from "./176-observability.js";
+import snmp from "./177-snmp.js";
+import syslog from "./178-syslog.js";
+import netflow from "./179-netflow.js";
+import nmap from "./180-nmap.js";
+import monitoringPlatforms from "./181-monitoring-platforms.js";
+import certifications from "./182-certifications.js";
+import ccnaExam from "./183-ccna-exam.js";
+import capstone from "./184-capstone.js";
 
 export const lessons = [
   startHere,
@@ -296,4 +333,41 @@ export const lessons = [
   dhcpSnoopingDai,
   stormRaGuard,
   zeroTrust,
+  troubleshootingMethod,
+  ipconfig,
+  ping,
+  traceroute,
+  nslookup,
+  netstat,
+  speedtest,
+  showCommands,
+  clientConnectivity,
+  commonIssues,
+  cloudBasics,
+  virtualNetworks,
+  cloudRoutingVpn,
+  cloudLbSecurityGroups,
+  awsAzureGcp,
+  whyAutomate,
+  managementApproaches,
+  sdn,
+  overlayFabric,
+  json,
+  restApis,
+  yangNetconfRestconf,
+  python,
+  netmikoNapalm,
+  ansible,
+  terraformIac,
+  aiMl,
+  agenticAi,
+  observability,
+  snmp,
+  syslog,
+  netflow,
+  nmap,
+  monitoringPlatforms,
+  certifications,
+  ccnaExam,
+  capstone,
 ];

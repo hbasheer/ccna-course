@@ -107,6 +107,20 @@ import ipsec from "./105-ipsec.js";
 import ipsecVsSslVpn from "./106-ipsec-vs-ssl-vpn.js";
 import greIpsec from "./107-gre-ipsec.js";
 import mplsVpn from "./108-mpls-vpn.js";
+import radioBasics from "./109-radio-basics.js";
+import wifiStandards from "./110-wifi-standards.js";
+import ssidJoining from "./111-ssid-joining.js";
+import channels from "./112-channels.js";
+import apPlacement from "./113-ap-placement.js";
+import roaming from "./114-roaming.js";
+import wirelessArchitectures from "./115-wireless-architectures.js";
+import wlanWiring from "./116-wlan-wiring.js";
+import wirelessSecurity from "./117-wireless-security.js";
+import wlcGui from "./118-wlc-gui.js";
+import shortRange from "./119-short-range.js";
+import longRange from "./120-long-range.js";
+import capture from "./121-capture.js";
+import readCapture from "./122-read-capture.js";
 
 export const lessons = [
   startHere,
@@ -218,4 +232,18 @@ export const lessons = [
   ipsecVsSslVpn,
   greIpsec,
   mplsVpn,
+  radioBasics,
+  wifiStandards,
+  ssidJoining,
+  channels,
+  apPlacement,
+  roaming,
+  wirelessArchitectures,
+  wlanWiring,
+  wirelessSecurity,
+  wlcGui,
+  shortRange,
+  longRange,
+  capture,
+  readCapture,
 ];

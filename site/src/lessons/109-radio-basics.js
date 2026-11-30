@@ -1,0 +1,163 @@
+export default {
+  id: "109-radio-basics",
+  number: 109,
+  title: "Radio basics: frequency, signal strength and RF",
+  track: "Wireless",
+  summary: "Wi-Fi is radio. Learn what frequency and wavelength are, measure power in dBm, read signal strength as RSSI and compare it with noise as SNR, and see why walls, water, metal and distance weaken or bend the signal. Then check the signal your own computer is receiving.",
+  kind: "walkthrough",
+  learn: [
+    "What frequency and wavelength are, and why 2.4 and 5 GHz behave differently",
+    "How radio power is measured in milliwatts and dBm",
+    "What RSSI, noise and SNR mean, and which numbers are good",
+    "How absorption, reflection and other effects change a signal",
+    "How to see your own Wi-Fi signal strength",
+  ],
+  intro: [
+    { p: "Every wireless network from here on is built on radio waves, the same kind of energy that carries FM radio and mobile phone calls. A few physical ideas explain why Wi-Fi is fast in one room and useless two walls away. Lesson 11 met wireless as a medium; this lesson looks at the radio itself." },
+    { p: "Think of ripples spreading from a stone dropped in a pond. They get weaker as they spread, they bounce off the edges, and a floating leaf can soak some up. Radio waves from an access point behave the same way, only invisibly and much faster." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "ap1", label: "AP1", kind: "ap", x: 0, y: 320 },
+      { id: "near", label: "Laptop, same room", kind: "laptop", x: 480, y: 0 },
+      { id: "far", label: "Laptop, two walls away", kind: "laptop", x: 1200, y: 320 },
+      { id: "phone", label: "Phone behind a lift", kind: "phone", x: 480, y: 640 },
+    ],
+    links: [
+      { from: "ap1", to: "near", medium: "wireless" },
+      { from: "ap1", to: "far", medium: "wireless" },
+      { from: "ap1", to: "phone", medium: "wireless" },
+    ],
+  },
+  steps: [
+    {
+      title: "Frequency",
+      caption: "A radio wave vibrates a fixed number of times per second: its frequency, measured in hertz. Wi-Fi uses about 2.4 billion vibrations a second, 2.4 GHz, and about 5 and 6 billion, 5 GHz and 6 GHz. The distance between two peaks of the wave is its wavelength.",
+      show: ["ap1", "near", "far", "phone"],
+      highlight: ["ap1"],
+      facts: [{ label: "Idea", value: "frequency" }, { label: "Value", value: "2.4, 5 and 6 GHz" }],
+      detail: [
+        { code: "2.4 GHz   wavelength about 12.5 cm\n5 GHz     wavelength about 6 cm\n6 GHz     wavelength about 5 cm", lang: "text" },
+        { p: "Higher frequency means shorter waves. The higher bands have room for wider channels, so they can carry data faster, but their signals lose strength more quickly and pass through obstacles less well, which lesson 112 builds on when it compares the bands." },
+      ],
+    },
+    {
+      title: "Power",
+      caption: "An access point transmits with a tiny amount of power, usually up to 100 milliwatts, a tenth of a watt. Because received signals are far smaller still, engineers use a logarithmic unit, the dBm, where 0 dBm is 1 milliwatt.",
+      show: ["ap1", "near"],
+      highlight: ["ap1"],
+      facts: [{ label: "Idea", value: "power" }, { label: "Value", value: "0 dBm = 1 mW" }],
+      detail: [
+        { code: "100 mW          20 dBm\n10 mW           10 dBm\n2 mW            3 dBm\n1 mW            0 dBm\n0.000001 mW     -60 dBm", lang: "text" },
+        { p: "Two rules cover almost everything: adding 3 dB doubles the power, and adding 10 dB multiplies it by ten. Taking away 3 dB halves it. Negative dBm values are fractions of a milliwatt, which is what receivers deal with." },
+      ],
+    },
+    {
+      title: "Distance",
+      caption: "The signal weakens very quickly as it spreads out, even through empty air. The laptop in the same room receives about -45 dBm; the one two walls away, about -78 dBm. That is a difference of more than a thousand times in power.",
+      show: ["ap1", "near", "far"],
+      highlight: ["near", "far"],
+      flow: { from: "ap1", to: "far", label: "weaker with distance", tone: "response" },
+      facts: [{ label: "Idea", value: "free space loss" }, { label: "Value", value: "-45 vs -78 dBm" }],
+      detail: [
+        { p: "Doubling the distance cuts the received power to about a quarter, roughly 6 dB less. That loss happens even with nothing in the way, and is called free space path loss." },
+      ],
+    },
+    {
+      title: "RSSI",
+      caption: "The strength a device receives is reported as RSSI, received signal strength indicator, in dBm. Numbers closer to zero are better. Around -67 dBm or stronger is what voice calls and video need; below about -80 dBm, connections become slow and unreliable.",
+      show: ["ap1", "near", "far", "phone"],
+      highlight: ["far"],
+      facts: [{ label: "Idea", value: "RSSI" }, { label: "Value", value: "-67 dBm or better" }],
+      detail: [
+        { code: "-30 to -50 dBm   excellent\n-50 to -67 dBm   good, enough for voice\n-67 to -80 dBm   usable for browsing\nbelow -80 dBm    poor", lang: "text" },
+        { p: "Some devices show signal as a percentage or as bars instead. Those are the maker's own translation of RSSI, and differ from one device to another." },
+      ],
+    },
+    {
+      title: "SNR",
+      caption: "Strength alone is not enough. Background radio energy, the noise floor, is always present, often around -95 dBm. The signal-to-noise ratio, SNR, is the signal minus the noise: -67 minus -95 gives 28 dB. The bigger the gap, the faster and cleaner the link.",
+      show: ["ap1", "near", "far"],
+      highlight: ["near"],
+      facts: [{ label: "Idea", value: "SNR" }, { label: "Value", value: "signal minus noise" }],
+      detail: [
+        { p: "An SNR of 25 dB or more is good for most uses. A strong signal in a noisy place can perform worse than a weaker signal in a quiet one. Lesson 112 shows where the extra noise comes from." },
+      ],
+    },
+    {
+      title: "Absorption",
+      caption: "Materials soak up radio energy and turn it into a little heat. Concrete, brick and especially water absorb a lot, and people are mostly water. That is why a crowded hall weakens Wi-Fi, and why 5 GHz, absorbed more than 2.4 GHz, reaches less far through walls.",
+      show: ["ap1", "far"],
+      highlight: ["far"],
+      facts: [{ label: "Idea", value: "absorption" }, { label: "Value", value: "walls, water, people" }],
+      detail: [
+        { p: "Drywall costs a few dB, a brick wall perhaps 10, a concrete floor 15 or more. Site surveys in lesson 113 measure these losses in the real building." },
+      ],
+    },
+    {
+      title: "Bounces",
+      caption: "Metal and glass reflect radio waves, like a mirror reflects light. The phone behind the metal lift shaft gets little direct signal. Reflected copies arriving at slightly different times, called multipath, can confuse a receiver, although modern Wi-Fi uses them to its advantage.",
+      show: ["ap1", "phone"],
+      highlight: ["phone"],
+      facts: [{ label: "Idea", value: "reflection" }, { label: "Value", value: "metal, glass, multipath" }],
+      detail: [
+        { p: "Waves also bend slightly as they pass between materials, refraction, scatter off rough surfaces, scattering, and bend around edges, diffraction. All of them make real coverage differ from neat circles on a plan." },
+      ],
+    },
+    {
+      title: "Your signal",
+      caption: "Your own computer reports the signal it receives from its access point. Linux and macOS show RSSI in dBm, and macOS shows the noise as well; Windows shows a percentage.",
+      show: ["ap1", "near"],
+      highlight: ["near"],
+      facts: [{ label: "Idea", value: "measure it" }, { label: "Value", value: "your own RSSI" }],
+      detail: [
+        { code: "netsh wlan show interfaces", lang: "powershell", where: "host", os: "windows" },
+        { code: "system_profiler SPAirPortDataType | grep -i \"signal\"", lang: "bash", where: "host", os: "macos" },
+        { code: "iw dev wlan0 link", lang: "bash", where: "host", os: "linux" },
+        { p: "Walk to another room and run the command again to watch the number change. On Linux, your wireless interface may have a different name than wlan0; ip link lists them." },
+        { warn: "For the exam: radio frequency is measured in hertz; Wi-Fi uses 2.4, 5 and 6 GHz. Power is measured in dBm: 0 dBm is 1 mW, +3 dB doubles and +10 dB multiplies by ten. RSSI is received signal strength, closer to 0 is better; SNR is signal minus noise, higher is better. Absorption, reflection, refraction, scattering and diffraction affect coverage." },
+      ],
+      result: [
+        {
+          view: "terminal",
+          title: "PowerShell",
+          where: "host",
+          os: "windows",
+          prompt: "PS C:\\Users\\you>",
+          lines: [
+            "PS C:\\Users\\you> netsh wlan show interfaces",
+            "    SSID                   : STAFF-WIFI",
+            "    Radio type             : 802.11ax",
+            "    Channel                : 36",
+            "[[    Signal                 : 92%]]",
+          ],
+        },
+        {
+          view: "terminal",
+          title: "Terminal",
+          where: "host",
+          os: "macos",
+          prompt: "you@MacBook ~ %",
+          lines: [
+            "you@MacBook ~ % system_profiler SPAirPortDataType | grep -i \"signal\"",
+            "[[            Signal / Noise: -48 dBm / -95 dBm]]",
+          ],
+        },
+        {
+          view: "terminal",
+          title: "Terminal",
+          where: "host",
+          os: "linux",
+          prompt: "you@laptop:~$",
+          lines: [
+            "you@laptop:~$ iw dev wlan0 link",
+            "Connected to 02:00:5e:10:30:01 (on wlan0)",
+            "\tSSID: STAFF-WIFI",
+            "\tfreq: 5180",
+            "[[\tsignal: -48 dBm]]",
+          ],
+        },
+      ],
+    },
+  ],
+};

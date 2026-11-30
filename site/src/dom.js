@@ -22,7 +22,7 @@ const DIGIT = /[0-9]/;
 const MARK = /\p{M}/u;
 const GAP = /[ !"#$%&'*+,\-./:;<=>?@\\^_|~\u2019]/;
 const LEADERS = "-/.:$~#@<";
-const TRAILERS = ">#*";
+const TRAILERS = ">#*+";
 const BRACKETS = { "(": ")", "[": "]", "{": "}" };
 const CLOSERS = new Set(Object.values(BRACKETS));
 

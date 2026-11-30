@@ -1,0 +1,126 @@
+export default {
+  id: "86-access-voice",
+  number: 86,
+  title: "Access ports: data and voice VLANs",
+  track: "Switching",
+  summary: "Put an IP phone and a PC on one switch port, each in its own VLAN. See how the phone learns its voice VLAN, tags its own traffic and passes the PC's traffic through untagged, then configure the port and check it with show interfaces switchport.",
+  kind: "walkthrough",
+  learn: [
+    "Why phones get their own voice VLAN",
+    "How one access port carries a data VLAN and a voice VLAN",
+    "How the phone learns which VLAN to use",
+    "How to configure switchport voice vlan",
+    "How to verify the port with show interfaces switchport",
+  ],
+  intro: [
+    { p: "Most office desks have one network socket but two devices: an IP phone and a computer. Running a second cable to every desk is expensive. Instead, the PC plugs into the back of the phone, and the phone plugs into the switch. The switch port then serves both, while keeping them in separate VLANs." },
+    { p: "Think of a shared taxi with two passengers going to different addresses. They ride in the same car, but each has a label saying where they are going. On SW1, port Fa0/6 connects an IP phone, and PC5 is plugged into the phone. PC5 belongs in Sales, VLAN 10; the phone in VLAN 30, VOICE." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "pc5", label: "PC5 Sales", kind: "pc", x: 0, y: 400 },
+      { id: "phone", label: "IP phone", kind: "ipphone", x: 560, y: 400 },
+      { id: "sw1", label: "SW1, Fa0/6", kind: "switch", x: 1200, y: 400 },
+    ],
+    links: [
+      { from: "pc5", to: "phone", medium: "copper" },
+      { from: "phone", to: "sw1", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "The desk",
+      caption: "An IP phone has a small switch built in, with one port towards the wall and one for a PC. So PC5's traffic passes through the phone on its way to SW1, and one cable from the desk carries both.",
+      show: ["pc5", "phone", "sw1"],
+      highlight: ["phone"],
+      facts: [{ label: "Part", value: "the setup" }, { label: "Port Fa0/6", value: "phone and PC" }],
+      detail: [
+        { p: "The phone usually takes its power from the same cable, using Power over Ethernet from lesson 18, so it needs no plug of its own." },
+      ],
+    },
+    {
+      title: "Why apart",
+      caption: "Voice gets its own VLAN and subnet, here 192.168.30.0/24. That keeps phone traffic separate from PC traffic, so it can be given priority, protected and managed on its own, and the phones can be handed their own settings.",
+      show: ["pc5", "phone", "sw1"],
+      highlight: ["phone"],
+      facts: [{ label: "Part", value: "the reason" }, { label: "Port Fa0/6", value: "voice in VLAN 30" }],
+      detail: [
+        { p: "Calls break up if their packets are delayed even slightly, while a file download does not mind. Quality of service, in lessons 127 and 128, uses the separation to send voice first." },
+      ],
+    },
+    {
+      title: "PC frames",
+      caption: "PC5 knows nothing about VLANs and sends ordinary frames. They arrive at SW1 untagged, so SW1 puts them in the port's access VLAN, the data VLAN, VLAN 10.",
+      show: ["pc5", "phone", "sw1"],
+      highlight: ["pc5"],
+      flow: { from: "pc5", to: "sw1", label: "untagged: VLAN 10", tone: "request" },
+      facts: [{ label: "Part", value: "data traffic" }, { label: "Port Fa0/6", value: "access VLAN 10" }],
+      detail: [
+        { p: "An end device never needs to know its VLAN. The switch port decides it, which is why moving a PC to a port in another VLAN moves it to another network." },
+      ],
+    },
+    {
+      title: "Phone frames",
+      caption: "The phone marks its own frames with a small tag that says VLAN 30, plus a priority value for voice. SW1 sees the tag and puts those frames in the voice VLAN. One port, two VLANs, told apart by the tag.",
+      show: ["pc5", "phone", "sw1"],
+      highlight: ["phone"],
+      flow: { from: "phone", to: "sw1", label: "tagged: VLAN 30", tone: "request" },
+      facts: [{ label: "Part", value: "voice traffic" }, { label: "Port Fa0/6", value: "voice VLAN 30" }],
+      detail: [
+        { p: "The tag is the 802.1Q tag that lesson 87 explains in detail for links between switches. Here only the phone's frames carry it." },
+      ],
+    },
+    {
+      title: "Phone learns",
+      caption: "The phone finds out which VLAN to tag from the switch itself. SW1 announces the voice VLAN in CDP messages, Cisco's neighbour discovery protocol, or in LLDP for other makes. The phone hears VLAN 30 and starts tagging.",
+      show: ["phone", "sw1"],
+      highlight: ["sw1"],
+      flow: { from: "sw1", to: "phone", label: "CDP: voice VLAN is 30", tone: "response" },
+      facts: [{ label: "Part", value: "discovery" }, { label: "Port Fa0/6", value: "CDP or LLDP" }],
+      detail: [
+        { p: "Lesson 90 covers CDP and LLDP properly. If they are switched off, the phone does not learn its VLAN and ends up in the data VLAN with the PC." },
+      ],
+    },
+    {
+      title: "Configure",
+      caption: "Create VLAN 30 and name it. On Fa0/6, keep the port in access mode, set the data VLAN with switchport access vlan 10, and add the voice VLAN with switchport voice vlan 30.",
+      show: ["sw1"],
+      highlight: ["sw1"],
+      facts: [{ label: "Part", value: "configuration" }, { label: "Port Fa0/6", value: "switchport voice vlan 30" }],
+      detail: [
+        { code: "configure terminal\nvlan 30\nname VOICE\ninterface FastEthernet0/6\nswitchport mode access\nswitchport access vlan 10\nswitchport voice vlan 30\nend", lang: "ios", where: "device:SW1" },
+        { p: "The port stays an access port, not a trunk: it has exactly one data VLAN and one voice VLAN. Many engineers also add mls qos trust device cisco-phone, so the switch trusts the phone's priority marking only when a phone is really there." },
+      ],
+    },
+    {
+      title: "Verify",
+      caption: "show interfaces Fa0/6 switchport shows the port's mode, static access, its access VLAN, 10 (SALES), and its voice VLAN, 30 (VOICE). show vlan brief now lists Fa0/6 under both VLAN 10 and VLAN 30. The trunk-related lines are printed for every port and can be ignored on an access port.",
+      show: ["pc5", "phone", "sw1"],
+      highlight: ["sw1"],
+      facts: [{ label: "Part", value: "verification" }, { label: "Port Fa0/6", value: "show interfaces switchport" }],
+      detail: [
+        { code: "show interfaces FastEthernet0/6 switchport", lang: "ios", where: "device:SW1" },
+        { warn: "For the exam: a voice VLAN lets one access port carry an IP phone's traffic tagged in the voice VLAN and the PC's traffic untagged in the access VLAN. Configure it with switchport voice vlan; the phone learns the VLAN through CDP or LLDP. The port remains an access port." },
+      ],
+      result: {
+        view: "terminal",
+        title: "SW1",
+        where: "device:SW1",
+        prompt: "SW1#",
+        lines: [
+          "SW1# show interfaces FastEthernet0/6 switchport",
+          "Name: Fa0/6",
+          "Switchport: Enabled",
+          "Administrative Mode: static access",
+          "Operational Mode: static access",
+          "Administrative Trunking Encapsulation: dot1q",
+          "Operational Trunking Encapsulation: native",
+          "Negotiation of Trunking: Off",
+          "[[Access Mode VLAN: 10 (SALES)]]",
+          "Trunking Native Mode VLAN: 1 (default)",
+          "[[Voice VLAN: 30 (VOICE)]]",
+        ],
+      },
+    },
+  ],
+};

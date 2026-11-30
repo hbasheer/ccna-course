@@ -81,6 +81,20 @@ import bgp from "./79-bgp.js";
 import mpls from "./80-mpls.js";
 import vrfs from "./81-vrfs.js";
 import sdWan from "./82-sd-wan.js";
+import macTable from "./83-mac-table.js";
+import interfaceProblems from "./84-interface-problems.js";
+import vlans from "./85-vlans.js";
+import accessVoice from "./86-access-voice.js";
+import trunks from "./87-trunks.js";
+import interVlan from "./88-inter-vlan.js";
+import edgePorts from "./89-edge-ports.js";
+import cdpLldp from "./90-cdp-lldp.js";
+import stpWhy from "./91-stp-why.js";
+import stpElection from "./92-stp-election.js";
+import rapidPvst from "./93-rapid-pvst.js";
+import stpGuards from "./94-stp-guards.js";
+import etherchannel from "./95-etherchannel.js";
+import vxlan from "./96-vxlan.js";
 
 export const lessons = [
   startHere,
@@ -166,4 +180,18 @@ export const lessons = [
   mpls,
   vrfs,
   sdWan,
+  macTable,
+  interfaceProblems,
+  vlans,
+  accessVoice,
+  trunks,
+  interVlan,
+  edgePorts,
+  cdpLldp,
+  stpWhy,
+  stpElection,
+  rapidPvst,
+  stpGuards,
+  etherchannel,
+  vxlan,
 ];

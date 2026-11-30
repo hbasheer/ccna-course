@@ -1,0 +1,105 @@
+export default {
+  id: "139-proxy-waf",
+  number: 139,
+  title: "Proxy, circuit-level and web application firewalls",
+  track: "Network security",
+  summary: "Meet three more kinds of firewall. A proxy firewall speaks to websites on your behalf and reads everything that passes, a circuit-level gateway checks that a session was set up properly and then just relays it, and a web application firewall sits in front of a company website and blocks malicious web requests such as SQL injection.",
+  kind: "walkthrough",
+  learn: [
+    "How a proxy firewall works with two separate connections",
+    "What forward and reverse proxies are",
+    "What a circuit-level gateway checks, and what it does not",
+    "What a web application firewall protects against",
+    "How these compare with the firewalls in lesson 138",
+  ],
+  intro: [
+    { p: "Lesson 138 compared packet filters, stateful firewalls and NGFWs. Each one inspects traffic as it flows past. The firewalls in this lesson work differently: some stand in the middle of every conversation, and one is built to protect a single kind of application, the website." },
+    { p: "Think of sending a letter through a lawyer. You write to the lawyer, the lawyer reads it, then writes to the other side in their own name, and the replies come back the same way. The other side never deals with you directly. Here PC1 browses the web through a proxy, and the company's own website sits behind a WAF." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "pc1", label: "PC1 192.168.1.23", kind: "pc", x: 0, y: 0 },
+      { id: "proxy", label: "Proxy 192.168.1.70", kind: "firewall", x: 480, y: 0 },
+      { id: "internet", label: "Internet", kind: "cloud", x: 960, y: 360 },
+      { id: "site", label: "Website 203.0.113.80", kind: "server", x: 1440, y: 0 },
+      { id: "waf", label: "WAF", kind: "firewall", x: 480, y: 720 },
+      { id: "web", label: "Company web server", kind: "server", x: 0, y: 720 },
+      { id: "attacker", label: "Attacker", kind: "attacker", x: 1440, y: 720 },
+    ],
+    links: [
+      { from: "pc1", to: "proxy", medium: "copper" },
+      { from: "proxy", to: "internet", medium: "fiber" },
+      { from: "internet", to: "site", medium: "fiber" },
+      { from: "internet", to: "waf", medium: "fiber" },
+      { from: "waf", to: "web", medium: "copper" },
+      { from: "internet", to: "attacker", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Proxy",
+      caption: "A proxy firewall, also called an application-level gateway, ends PC1's connection itself and opens a second, separate connection to the website. No packet passes straight through. Because it handles the whole request, it can read and check everything at layer 7.",
+      show: ["pc1", "proxy", "internet", "site"],
+      highlight: ["proxy"],
+      flow: { from: "pc1", to: "proxy", label: "connection 1: PC1 to proxy", tone: "request" },
+      facts: [{ label: "Type", value: "proxy firewall" }, { label: "Works at", value: "layer 7, two connections" }],
+      detail: [
+        { p: "The website only ever sees the proxy's address. The proxy must understand each protocol it handles, such as HTTP or FTP, which makes it thorough but slower than a stateful firewall." },
+      ],
+    },
+    {
+      title: "Forward",
+      caption: "A forward proxy acts for users going out. The company's proxy blocks websites by category, scans downloads for malware, logs who visited what, and can keep copies of popular pages, a cache, so they load faster for the next person.",
+      show: ["pc1", "proxy", "internet", "site"],
+      highlight: ["proxy"],
+      flow: { from: "proxy", to: "site", label: "connection 2: proxy to website", tone: "request" },
+      facts: [{ label: "Type", value: "forward proxy" }, { label: "Works at", value: "users going out" }],
+      detail: [
+        { p: "Browsers can be set to use the proxy, often on a port such as 8080, or the network can send web traffic to it without any setting, called a transparent proxy. Many companies now use a cloud proxy, so staff are protected at home too." },
+      ],
+    },
+    {
+      title: "Reverse",
+      caption: "A reverse proxy acts for servers. It sits in front of the company's web servers, receives every visitor's request and passes it on to a server behind it. A layer 7 load balancer, from lesson 126, works as a reverse proxy; so does the WAF later in this lesson.",
+      show: ["internet", "waf", "web"],
+      highlight: ["waf"],
+      facts: [{ label: "Type", value: "reverse proxy" }, { label: "Works at", value: "servers coming in" }],
+      detail: [
+        { p: "Visitors only ever see the reverse proxy's address, never the real servers'. It can also handle TLS for the servers, using the certificate from lesson 132." },
+      ],
+    },
+    {
+      title: "Circuit",
+      caption: "A circuit-level gateway works at the session layer, layer 5. It checks that a TCP session was set up properly, with a valid handshake between allowed addresses. Once the session is accepted, it relays the data without looking inside.",
+      show: ["pc1", "proxy", "internet", "site"],
+      highlight: ["proxy"],
+      facts: [{ label: "Type", value: "circuit-level gateway" }, { label: "Works at", value: "layer 5, sessions" }],
+      detail: [
+        { p: "That makes it fast and able to carry any application, but blind to what is carried: malware inside an accepted session passes. SOCKS proxies work this way. Stateful firewalls also check that sessions are set up properly, but they pass packets straight through instead of relaying them." },
+      ],
+    },
+    {
+      title: "WAF",
+      caption: "A web application firewall, WAF, protects websites and web apps. It reads every HTTP request to the company web server and blocks attacks on the application itself, which a network firewall allows because they arrive on port 443 like any normal visit.",
+      show: ["internet", "waf", "web", "attacker"],
+      highlight: ["waf"],
+      facts: [{ label: "Type", value: "web application firewall" }, { label: "Works at", value: "HTTP requests" }],
+      detail: [
+        { p: "Common attacks include SQL injection, which slips database commands into a form or address, and cross-site scripting, which slips a script into a page other visitors will see. WAFs run as appliances, as software on the server, or as a cloud service in front of the site." },
+      ],
+    },
+    {
+      title: "Blocked",
+      caption: "The attacker sends a search request with a database command hidden in it. A stateful firewall sees an ordinary connection to port 443 and lets it in. The WAF reads the request, recognises SQL injection and blocks it before it reaches the web server.",
+      show: ["internet", "waf", "web", "attacker"],
+      highlight: ["attacker"],
+      flow: { from: "attacker", to: "waf", label: "SQL injection in the search", tone: "request" },
+      facts: [{ label: "Type", value: "web application firewall" }, { label: "Works at", value: "blocks the attack" }],
+      detail: [
+        { code: "GET /search?q=' OR '1'='1 HTTP/1.1\nHost: www.example.com", lang: "http" },
+        { p: "The quote marks try to end the search text early and add a condition that is always true. The request is shown decoded for readability; the browser really sends the quotes and spaces encoded, and the WAF decodes them before checking. A WAF also helps when a flaw is found in the website, by blocking attacks on it until the code is fixed." },
+        { warn: "Key points: a proxy firewall, or application-level gateway, uses two separate connections and inspects everything at layer 7. Forward proxies act for users going out, reverse proxies for servers. A circuit-level gateway checks sessions at layer 5 but not their content. A WAF inspects HTTP requests to protect web applications from attacks such as SQL injection." },
+      ],
+    },
+  ],
+};

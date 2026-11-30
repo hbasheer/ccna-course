@@ -1,0 +1,138 @@
+export default {
+  id: "145-dhcp-snooping-dai",
+  number: 145,
+  title: "DHCP snooping and dynamic ARP inspection",
+  track: "Network security",
+  summary: "Stop the two LAN attacks from lesson 131, here on SW1's VLAN 10. DHCP snooping trusts only the uplink to the real DHCP server, drops a rogue server's offers and records every lease in a binding table. Dynamic ARP inspection then uses that table to drop fake ARP replies, so an attacker can no longer pose as the gateway.",
+  kind: "walkthrough",
+  learn: [
+    "What trusted and untrusted ports mean for DHCP snooping",
+    "How DHCP snooping stops a rogue DHCP server",
+    "What the DHCP snooping binding table contains",
+    "How dynamic ARP inspection uses the binding table",
+    "How rate limits stop floods of DHCP and ARP messages",
+  ],
+  intro: [
+    { p: "Lesson 131 showed how an attacker on the LAN becomes a man in the middle: by running a rogue DHCP server that names itself as the gateway, or by sending fake ARP replies. Both work because switches pass these messages without question. Two Catalyst features change that." },
+    { p: "Think of a building's post room. Only letters from the real head office may carry official instructions, so anything claiming to be official from anywhere else is binned. The post room also keeps a register of who lives in which office, and rejects any letter claiming an address that does not match. Here an attacker plugs into a spare Sales port, Fa0/5, on SW1." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "pc1", label: "PC1 Fa0/1", kind: "pc", x: 0, y: 0 },
+      { id: "attacker", label: "Attacker Fa0/5", kind: "attacker", x: 0, y: 720 },
+      { id: "sw1", label: "SW1", kind: "switch", x: 520, y: 360 },
+      { id: "dsw1", label: "DSW1, gateway 192.168.10.1", kind: "l3switch", x: 1040, y: 360 },
+      { id: "dsw2", label: "DSW2", kind: "l3switch", x: 1040, y: 720 },
+      { id: "dhcp", label: "DHCP server", kind: "server", x: 1500, y: 360 },
+    ],
+    links: [
+      { from: "pc1", to: "sw1", medium: "copper" },
+      { from: "attacker", to: "sw1", medium: "copper" },
+      { from: "sw1", to: "dsw1", medium: "trunk" },
+      { from: "sw1", to: "dsw2", medium: "trunk" },
+      { from: "dsw1", to: "dhcp", medium: "copper" },
+      { from: "dsw2", to: "dhcp", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Trust",
+      caption: "DHCP snooping sorts switch ports into trusted and untrusted. Every port starts untrusted. Only the uplinks towards DSW1 and DSW2, Gi0/1 and Gi0/2, where the real DHCP server's messages arrive, are set as trusted. Messages that only a server sends, such as DHCP offers and acknowledgements, are dropped if they arrive on an untrusted port.",
+      show: ["pc1", "attacker", "sw1", "dsw1", "dsw2", "dhcp"],
+      highlight: ["sw1"],
+      facts: [{ label: "Feature", value: "DHCP snooping" }, { label: "Checks", value: "server messages only from trusted" }],
+      detail: [
+        { code: "configure terminal\nip dhcp snooping\nip dhcp snooping vlan 10,20\nno ip dhcp snooping information option\ninterface range GigabitEthernet0/1 - 2\nip dhcp snooping trust\nexit", lang: "ios", where: "device:SW1" },
+        { p: "Both uplinks are trusted so that DHCP and the gateway keep working if HSRP, from lesson 124, moves the gateway to DSW2. Snooping must be turned on globally and for each VLAN. By default the switch adds extra information, option 82, to clients' requests; a relay such as DSW1 may then drop them, so it is often switched off as shown. Clients' own messages, such as discovers and requests, are still allowed on untrusted ports." },
+      ],
+    },
+    {
+      title: "Rogue",
+      caption: "The attacker starts a rogue DHCP server and answers PC1's discover with an offer naming itself as the gateway. The offer arrives on Fa0/5, an untrusted port, so SW1 drops it and logs a message. PC1 only hears the real server's offer, which arrives through the trusted uplink.",
+      show: ["pc1", "attacker", "sw1", "dsw1", "dhcp"],
+      highlight: ["attacker"],
+      flow: { from: "attacker", to: "sw1", label: "DHCP offer dropped", tone: "response" },
+      facts: [{ label: "Feature", value: "DHCP snooping" }, { label: "Checks", value: "rogue offers dropped" }],
+      detail: [
+        { p: "Rogue DHCP servers are not always attacks: a home router plugged in by an employee does the same damage by accident. DHCP snooping stops both." },
+      ],
+      result: {
+        view: "terminal",
+        title: "SW1",
+        where: "device:SW1",
+        prompt: "SW1#",
+        lines: [
+          "[[%DHCP_SNOOPING-5-DHCP_SNOOPING_UNTRUSTED_PORT: DHCP_SNOOPING drop message on untrusted port, message type: DHCPOFFER, MAC sa: 0200.5e10.0066]]",
+        ],
+      },
+    },
+    {
+      title: "Bindings",
+      caption: "As real leases are handed out, SW1 records each one in the DHCP snooping binding table: the client's MAC address, the IP address it was given, the lease time, the VLAN and the port. This table is what dynamic ARP inspection relies on next.",
+      show: ["pc1", "sw1", "dsw1", "dhcp"],
+      highlight: ["sw1"],
+      facts: [{ label: "Feature", value: "binding table" }, { label: "Checks", value: "MAC, IP, VLAN, port" }],
+      detail: [
+        { code: "show ip dhcp snooping binding", lang: "ios", where: "device:SW1" },
+        { p: "A rate limit on access ports, such as ip dhcp snooping limit rate 10, err-disables a port that sends more than 10 DHCP messages a second. That stops DHCP starvation, the attack from lesson 131 that requests every address in the pool." },
+      ],
+      result: {
+        view: "terminal",
+        title: "SW1",
+        where: "device:SW1",
+        prompt: "SW1#",
+        lines: [
+          "SW1# show ip dhcp snooping binding",
+          "MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface",
+          "------------------  ---------------  ----------  -------------  ----  --------------------",
+          "[[02:00:5E:10:00:01   192.168.10.11    86321       dhcp-snooping   10    FastEthernet0/1]]",
+          "02:00:5E:10:00:02   192.168.10.12    86107       dhcp-snooping   10    FastEthernet0/2",
+          "Total number of bindings: 2",
+        ],
+      },
+    },
+    {
+      title: "DAI",
+      caption: "Dynamic ARP inspection, DAI, checks every ARP message arriving on an untrusted port. The sender's MAC and IP address must match an entry in the binding table, on that port and VLAN. ARP messages on trusted ports, such as the uplinks where the gateway's replies arrive, are not checked.",
+      show: ["pc1", "attacker", "sw1", "dsw1"],
+      highlight: ["sw1"],
+      facts: [{ label: "Feature", value: "dynamic ARP inspection" }, { label: "Checks", value: "ARP against bindings" }],
+      detail: [
+        { code: "ip arp inspection vlan 10,20\ninterface range GigabitEthernet0/1 - 2\nip arp inspection trust\nend", lang: "ios", where: "device:SW1" },
+        { p: "DAI needs DHCP snooping running first, because that is where its table comes from. Devices with fixed addresses, such as printers, have no DHCP lease, so they need an ARP ACL that lists their address, or they are blocked." },
+      ],
+    },
+    {
+      title: "Spoof",
+      caption: "The attacker sends PC1 a fake ARP reply: 192.168.10.1 is at 0200.5e10.0066. SW1 looks in the binding table and finds no lease giving 192.168.10.1 to that MAC address on Fa0/5, so it drops the reply and logs it. PC1 keeps the real gateway's MAC address.",
+      show: ["pc1", "attacker", "sw1", "dsw1"],
+      highlight: ["attacker"],
+      flow: { from: "attacker", to: "sw1", label: "fake ARP reply dropped", tone: "response" },
+      facts: [{ label: "Feature", value: "dynamic ARP inspection" }, { label: "Checks", value: "fake ARP dropped" }],
+      detail: [
+        { p: "The log shows the claimed sender MAC and IP, then the target MAC and IP, then the time. The attacker's man-in-the-middle from lesson 131 never starts." },
+      ],
+      result: {
+        view: "terminal",
+        title: "SW1",
+        where: "device:SW1",
+        prompt: "SW1#",
+        lines: [
+          "[[%SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Res) on Fa0/5, vlan 10.([0200.5e10.0066/192.168.10.1/0200.5e10.0001/192.168.10.11/09:14:22 UTC Mon Nov 30 2026])]]",
+        ],
+      },
+    },
+    {
+      title: "Limits",
+      caption: "DAI also limits ARP on untrusted ports to 15 messages a second by default; a port that sends more is err-disabled, which stops ARP floods. Extra checks can compare the MAC addresses inside the ARP message with those in the Ethernet header.",
+      show: ["attacker", "sw1"],
+      highlight: ["sw1"],
+      facts: [{ label: "Feature", value: "rate limits" }, { label: "Checks", value: "15 ARP per second" }],
+      detail: [
+        { code: "ip arp inspection validate src-mac dst-mac ip\nshow ip arp inspection statistics vlan 10", lang: "ios", where: "device:SW1" },
+        { p: "A port err-disabled by these limits recovers like any other, by hand or with errdisable recovery, as in lesson 144." },
+        { warn: "For the exam: DHCP snooping marks ports trusted or untrusted, every port untrusted by default; DHCP server messages are dropped on untrusted ports, and leases are recorded in the binding table. Dynamic ARP inspection checks ARP messages on untrusted ports against that table and drops mismatches; trust the uplinks. Both support rate limits that err-disable a port." },
+      ],
+    },
+  ],
+};

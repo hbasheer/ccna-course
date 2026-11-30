@@ -1,0 +1,118 @@
+export default {
+  id: "146-storm-ra-guard",
+  number: 146,
+  title: "Storm control and IPv6 RA guard",
+  track: "Network security",
+  summary: "Protect SW1 from two more problems at the edge. Storm control caps broadcast traffic on each port at a threshold, so one faulty network card cannot flood the whole VLAN. IPv6 RA guard drops router advertisements arriving on ports where only hosts should be, so a rogue device cannot make itself everyone's IPv6 gateway.",
+  kind: "walkthrough",
+  learn: [
+    "What causes a broadcast storm and why it hurts everyone",
+    "How storm control thresholds and actions work",
+    "How to read show storm-control",
+    "Why fake IPv6 router advertisements are dangerous",
+    "How RA guard policies drop them on host ports",
+  ],
+  intro: [
+    { p: "Lessons 144 and 145 protected SW1's access ports from unknown devices, rogue DHCP servers and fake ARP replies. Two gaps remain: a port that pours out broadcasts, and, on IPv6, a port that pretends to be a router." },
+    { p: "Think of an office where one person starts shouting announcements nonstop, so nobody can hear anything else, and another person stands at the door handing out fake maps to the exit. Storm control puts a limit on the shouting; RA guard takes the maps away. Here PC4's network card has failed on Fa0/4, and an attacker has joined on Fa0/5." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "pc4", label: "PC4, faulty card, Fa0/4", kind: "pc", x: 0, y: 0 },
+      { id: "pc1", label: "PC1 Fa0/1", kind: "pc", x: 0, y: 360 },
+      { id: "attacker", label: "Attacker Fa0/5", kind: "attacker", x: 0, y: 720 },
+      { id: "sw1", label: "SW1", kind: "switch", x: 560, y: 360 },
+      { id: "dsw1", label: "DSW1, IPv6 router", kind: "l3switch", x: 1120, y: 360 },
+    ],
+    links: [
+      { from: "pc4", to: "sw1", medium: "copper" },
+      { from: "pc1", to: "sw1", medium: "copper" },
+      { from: "attacker", to: "sw1", medium: "copper" },
+      { from: "sw1", to: "dsw1", medium: "trunk" },
+    ],
+  },
+  steps: [
+    {
+      title: "Storms",
+      caption: "A broadcast frame goes to every port in its VLAN. Normally there are few of them. A switching loop from lesson 91, a failed network card or some malware can send thousands a second, a broadcast storm. Every device must process every one, and links and CPUs fill up.",
+      show: ["pc4", "pc1", "sw1", "dsw1"],
+      highlight: ["pc4"],
+      flow: { from: "pc4", to: "sw1", label: "thousands of broadcasts", tone: "request" },
+      facts: [{ label: "Protection", value: "the problem" }, { label: "Stops", value: "broadcast storm" }],
+      detail: [
+        { p: "Spanning tree, from lessons 91 to 94, prevents storms caused by loops. Storm control is a second line of defence that limits any storm, whatever caused it." },
+      ],
+    },
+    {
+      title: "Threshold",
+      caption: "storm-control broadcast level 1.00 0.50 watches broadcast traffic on each port. When it rises above 1 percent of the port's bandwidth, the switch drops broadcasts on that port until they fall below 0.5 percent. Ordinary traffic is not affected.",
+      show: ["pc4", "pc1", "sw1"],
+      highlight: ["sw1"],
+      facts: [{ label: "Protection", value: "storm control" }, { label: "Stops", value: "traffic above a threshold" }],
+      detail: [
+        { code: "configure terminal\ninterface range FastEthernet0/1 - 24\nstorm-control broadcast level 1.00 0.50\nstorm-control action trap\nend", lang: "ios", where: "device:SW1" },
+        { p: "Limits can be set for broadcast, multicast or unknown unicast traffic, as a percentage or in packets per second. The default action drops that type of traffic until it falls below the lower level. action trap also sends an alert, and action shutdown err-disables the port instead." },
+      ],
+    },
+    {
+      title: "Blocking",
+      caption: "PC4's faulty card floods broadcasts. Within a second, broadcast traffic on Fa0/4 passes the 1 percent limit, and SW1 starts dropping it. show storm-control reports the port as Blocking: broadcasts are being dropped there, while its other traffic still flows. The current level shows how far the storm exceeds the limit. Everyone else carries on working.",
+      show: ["pc4", "pc1", "sw1", "dsw1"],
+      highlight: ["sw1"],
+      flow: { from: "pc4", to: "sw1", label: "broadcasts dropped above 1%", tone: "request" },
+      facts: [{ label: "Protection", value: "storm control" }, { label: "Stops", value: "Fa0/4 blocking" }],
+      detail: [
+        { code: "show storm-control FastEthernet0/4 broadcast", lang: "ios", where: "device:SW1" },
+        { p: "Choosing the threshold takes care: too low and normal ARP and DHCP broadcasts are dropped, too high and a storm gets through. Measuring normal levels first helps." },
+      ],
+      result: {
+        view: "terminal",
+        title: "SW1",
+        where: "device:SW1",
+        prompt: "SW1#",
+        lines: [
+          "%STORM_CONTROL-3-FILTERED: A packet storm was detected on Fa0/4. A packet filter action has been applied on the interface.",
+          "SW1# show storm-control FastEthernet0/4 broadcast",
+          "Interface  Filter State   Upper        Lower        Current",
+          "---------  -------------  -----------  -----------  ----------",
+          "[[Fa0/4      Blocking         1.00%        0.50%       38.21%]]",
+        ],
+      },
+    },
+    {
+      title: "Fake RA",
+      caption: "IPv6 hosts learn their prefix and default gateway from router advertisements, RAs, as lesson 54 showed with SLAAC. Any device can send an RA. The attacker advertises itself as a router, and PC1 starts sending its IPv6 traffic through the attacker.",
+      show: ["pc1", "attacker", "sw1", "dsw1"],
+      highlight: ["attacker"],
+      flow: { from: "attacker", to: "pc1", label: "RA: I am your router", tone: "response" },
+      facts: [{ label: "Protection", value: "the problem" }, { label: "Stops", value: "rogue router advertisement" }],
+      detail: [
+        { p: "This is the IPv6 version of the rogue DHCP server from lesson 145, and it works even where nobody has set up IPv6 deliberately, because computers have IPv6 switched on by default." },
+      ],
+    },
+    {
+      title: "RA guard",
+      caption: "RA guard drops router advertisements arriving on ports where only hosts should be. A policy with device-role host is attached to the access ports. The uplink to DSW1, the real router, has no policy, so the real RAs still pass.",
+      show: ["pc1", "attacker", "sw1", "dsw1"],
+      highlight: ["sw1"],
+      facts: [{ label: "Protection", value: "RA guard" }, { label: "Stops", value: "RAs on host ports" }],
+      detail: [
+        { code: "configure terminal\nipv6 nd raguard policy HOSTS\ndevice-role host\nexit\ninterface range FastEthernet0/1 - 24\nipv6 nd raguard attach-policy HOSTS\nend", lang: "ios", where: "device:SW1" },
+        { p: "DHCPv6 guard works the same way for DHCPv6 server messages, like DHCP snooping does for IPv4." },
+      ],
+    },
+    {
+      title: "Dropped",
+      caption: "The attacker's next RA arrives on Fa0/5, a host port, and SW1 drops it. From now on PC1 only hears DSW1's router advertisements, and the false router it learnt earlier is forgotten once that entry's lifetime runs out.",
+      show: ["pc1", "attacker", "sw1", "dsw1"],
+      highlight: ["attacker"],
+      flow: { from: "attacker", to: "sw1", label: "RA dropped on host port", tone: "response" },
+      facts: [{ label: "Protection", value: "RA guard" }, { label: "Stops", value: "attack stopped" }],
+      detail: [
+        { code: "show ipv6 nd raguard policy HOSTS", lang: "ios", where: "device:SW1" },
+        { p: "The show command lists the policy and the ports it is attached to. Together, port security, DHCP snooping, DAI, storm control and RA guard make SW1's access ports much harder to abuse." },
+        { warn: "For the exam: storm control limits broadcast, multicast or unknown unicast traffic on a port to a threshold, as a percentage or packets per second, and drops that traffic until it falls below the lower level, or err-disables the port. RA guard drops IPv6 router advertisements on ports set as host ports, so a rogue device cannot become the hosts' default gateway." },
+      ],
+    },
+  ],
+};

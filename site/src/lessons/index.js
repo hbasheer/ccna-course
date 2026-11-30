@@ -135,6 +135,17 @@ import passwordsMfa from "./133-passwords-mfa.js";
 import devicePasswords from "./134-device-passwords.js";
 import managementAccess from "./135-management-access.js";
 import sshConfig from "./136-ssh-config.js";
+import aaa from "./137-aaa.js";
+import firewalls from "./138-firewalls.js";
+import proxyWaf from "./139-proxy-waf.js";
+import idsIps from "./140-ids-ips.js";
+import aclBasics from "./141-acl-basics.js";
+import standardAcls from "./142-standard-acls.js";
+import extendedAcls from "./143-extended-acls.js";
+import portSecurity from "./144-port-security.js";
+import dhcpSnoopingDai from "./145-dhcp-snooping-dai.js";
+import stormRaGuard from "./146-storm-ra-guard.js";
+import zeroTrust from "./147-zero-trust.js";
 
 export const lessons = [
   startHere,
@@ -274,4 +285,15 @@ export const lessons = [
   devicePasswords,
   managementAccess,
   sshConfig,
+  aaa,
+  firewalls,
+  proxyWaf,
+  idsIps,
+  aclBasics,
+  standardAcls,
+  extendedAcls,
+  portSecurity,
+  dhcpSnoopingDai,
+  stormRaGuard,
+  zeroTrust,
 ];

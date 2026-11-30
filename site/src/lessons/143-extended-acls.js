@@ -1,0 +1,118 @@
+export default {
+  id: "143-extended-acls",
+  number: 143,
+  title: "Extended ACLs",
+  track: "Network security",
+  summary: "Replace the blunt standard ACL with an exact extended one. Read the parts of an extended ACL line, then let guests open the company web server over HTTP and HTTPS while Telnet and everything else into the office stays blocked. Apply it near the source, read the hit counts with show access-lists, and avoid the usual mistakes.",
+  kind: "walkthrough",
+  learn: [
+    "The parts of an extended ACL line",
+    "How to match protocols and ports with eq",
+    "How to write and apply a named extended ACL",
+    "How to read hit counts with show access-lists",
+    "The most common extended ACL mistakes",
+  ],
+  intro: [
+    { p: "Lesson 142 blocked the guest LAN from the whole office LAN. Now the company wants guests to open the visitor pages on the web server, 192.168.1.10, and nothing else in the office. A standard ACL only sees the source, so it cannot say this. An extended ACL can." },
+    { p: "Think of the reception rule becoming more precise: visitors may go to the showroom on the ground floor, by the main stairs only, but nowhere else in the staff area, and nobody may use the service lift. Here the rule is checked as guests arrive at R1, on the guest interface Gi0/0/1." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "office", label: "Office LAN 192.168.1.0/24", kind: "switch", x: 1280, y: 0 },
+      { id: "server", label: "Web server 192.168.1.10", kind: "server", x: 1280, y: 360 },
+      { id: "guest", label: "Guest LAN 192.168.2.0/24", kind: "switch", x: 0, y: 360 },
+      { id: "r1", label: "R1", kind: "router", x: 640, y: 360 },
+      { id: "internet", label: "Internet", kind: "cloud", x: 640, y: 0 },
+    ],
+    links: [
+      { from: "office", to: "r1", medium: "copper" },
+      { from: "server", to: "r1", medium: "copper" },
+      { from: "guest", to: "r1", medium: "copper" },
+      { from: "r1", to: "internet", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Syntax",
+      caption: "An extended ACL line reads left to right: permit or deny, the protocol, the source and its wildcard, the destination and its wildcard, then optionally a port. eq 443 means the port equals 443. Ports go after the address they belong to, usually the destination.",
+      show: ["guest", "r1", "server"],
+      highlight: ["r1"],
+      facts: [{ label: "Part", value: "line syntax" }, { label: "Example", value: "protocol, source, destination, port" }],
+      detail: [
+        { code: "permit  tcp       192.168.2.0 0.0.0.255   host 192.168.1.10   eq 443\naction  protocol  source                  destination         port", lang: "text" },
+        { p: "The protocol can be ip for any IP traffic, or tcp, udp or icmp. Besides eq, there are gt, lt, neq and range. A client's source port is random, so lines match the destination port of the service, from lesson 10." },
+      ],
+    },
+    {
+      title: "Policy",
+      caption: "The meeting room display keeps its access to the office from lesson 142. Guests may reach the web server on HTTP, port 80, and HTTPS, port 443. Telnet is blocked everywhere. Anything else from guests to the office is blocked. Everything else, the internet, is allowed. An extended ACL is exact, so it goes near the source: inbound on Gi0/0/1.",
+      show: ["guest", "r1", "server", "office", "internet"],
+      highlight: ["guest"],
+      facts: [{ label: "Part", value: "policy" }, { label: "Example", value: "inbound on Gi0/0/1" }],
+      detail: [
+        { p: "Filtering inbound on the guest side means unwanted packets are dropped the moment they arrive, before R1 spends any effort routing them." },
+      ],
+    },
+    {
+      title: "Write",
+      caption: "The named extended ACL GUEST-IN lists the policy in order: the meeting room display's exception first, then the two permitted web services, then the Telnet block, then the block on the rest of the office, and finally permit ip any any, so the implicit deny does not cut guests off from the internet.",
+      show: ["guest", "r1"],
+      highlight: ["r1"],
+      facts: [{ label: "Part", value: "write the ACL" }, { label: "Example", value: "ip access-list extended" }],
+      detail: [
+        { code: "configure terminal\nip access-list extended GUEST-IN\npermit ip host 192.168.2.50 192.168.1.0 0.0.0.255\npermit tcp 192.168.2.0 0.0.0.255 host 192.168.1.10 eq www\npermit tcp 192.168.2.0 0.0.0.255 host 192.168.1.10 eq 443\ndeny tcp 192.168.2.0 0.0.0.255 any eq telnet\ndeny ip 192.168.2.0 0.0.0.255 192.168.1.0 0.0.0.255\npermit ip any any\nexit", lang: "ios", where: "device:R1" },
+        { p: "IOS accepts names for well-known ports: www is 80 and telnet is 23. The same list as a numbered ACL would use access-list 100 at the start of each line." },
+      ],
+    },
+    {
+      title: "Apply",
+      caption: "ip access-group GUEST-IN in applies the new ACL as guest packets arrive on Gi0/0/1. The standard GUEST-BLOCK from lesson 142 is no longer needed, so it is removed from Gi0/0/0; otherwise it would still block the web server.",
+      show: ["guest", "r1", "office"],
+      highlight: ["r1"],
+      facts: [{ label: "Part", value: "apply" }, { label: "Example", value: "ip access-group in" }],
+      detail: [
+        { code: "interface GigabitEthernet0/0/1\nip access-group GUEST-IN in\nexit\ninterface GigabitEthernet0/0/0\nno ip access-group GUEST-BLOCK out\nend", lang: "ios", where: "device:R1" },
+        { p: "Guest replies to traffic started from the office are still dropped by line 50, because a packet filter cannot tell a reply from a new connection. A stateful firewall, from lesson 138, would track the conversations and let those replies through." },
+      ],
+    },
+    {
+      title: "Test",
+      caption: "A guest opens the visitor pages: the packets match line 30 and pass. Another tries Telnet to the server: line 40 drops it. show access-lists counts every match, so you can see each rule doing its job, and spot a rule that never matches.",
+      show: ["guest", "r1", "server", "office", "internet"],
+      highlight: ["server"],
+      flow: { from: "guest", to: "server", label: "HTTPS, line 30 permits", tone: "request" },
+      facts: [{ label: "Part", value: "test" }, { label: "Example", value: "show access-lists" }],
+      detail: [
+        { code: "show access-lists GUEST-IN", lang: "ios", where: "device:R1" },
+        { p: "clear access-list counters GUEST-IN resets the counts, useful before a test. The implicit deny at the end has no counter, but here permit ip any any catches everything that reaches it." },
+      ],
+      result: {
+        view: "terminal",
+        title: "R1",
+        where: "device:R1",
+        prompt: "R1#",
+        lines: [
+          "R1# show access-lists GUEST-IN",
+          "Extended IP access list GUEST-IN",
+          "    10 permit ip host 192.168.2.50 192.168.1.0 0.0.0.255 (57 matches)",
+          "    20 permit tcp 192.168.2.0 0.0.0.255 host 192.168.1.10 eq www (34 matches)",
+          "[[    30 permit tcp 192.168.2.0 0.0.0.255 host 192.168.1.10 eq 443 (412 matches)]]",
+          "[[    40 deny tcp 192.168.2.0 0.0.0.255 any eq telnet (3 matches)]]",
+          "    50 deny ip 192.168.2.0 0.0.0.255 192.168.1.0 0.0.0.255 (9 matches)",
+          "    60 permit ip any any (5280 matches)",
+        ],
+      },
+    },
+    {
+      title: "Mistakes",
+      caption: "Most broken ACLs have one of a few mistakes: the port placed after the source instead of the destination, the ACL applied in the wrong direction, a general line placed above the exception it should let through, or a forgotten permit at the end that silently blocks everything else.",
+      show: ["guest", "r1", "server"],
+      highlight: ["r1"],
+      facts: [{ label: "Part", value: "common mistakes" }, { label: "Example", value: "port side, direction, order" }],
+      detail: [
+        { p: "Before applying an ACL on a remote router, make sure it cannot block your own SSH session. Reading the counters after each change is the quickest way to see what an ACL really does." },
+        { warn: "For the exam: extended ACLs match protocol, source, destination and ports; numbered ones use 100 to 199 or 2000 to 2699, named ones ip access-list extended NAME. Port operators include eq, gt, lt, neq and range, placed after the source or destination they refer to. Apply extended ACLs near the source. Verify with show access-lists hit counts." },
+      ],
+    },
+  ],
+};

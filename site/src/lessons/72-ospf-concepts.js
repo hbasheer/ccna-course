@@ -1,0 +1,125 @@
+export default {
+  id: "72-ospf-concepts",
+  number: 72,
+  title: "OSPF concepts: link state, areas and cost",
+  track: "Routing",
+  summary: "See how OSPF works: every router describes its own links, floods that description to all the others, builds the same map of the network, and runs the shortest path first calculation on it. Learn how cost comes from bandwidth and what areas are for.",
+  kind: "walkthrough",
+  learn: [
+    "What link-state routing is and how it differs from distance vector",
+    "What LSAs and the link-state database are",
+    "How the shortest path first calculation picks routes",
+    "How OSPF cost is worked out from bandwidth, and its gigabit problem",
+    "What OSPF areas are and why area 0 matters",
+  ],
+  intro: [
+    { p: "RIP, in lesson 71, passed on rumours. OSPF, Open Shortest Path First, takes the opposite approach: every router gets a complete map of the network and works out the best routes for itself. It is the most widely used routing protocol inside organisations, and the CCNA's main routing topic." },
+    { p: "Think of a group of walkers who each draw the paths around them and share their drawings with everyone. Soon every walker holds the same complete map, and each can plan the shortest route from where they stand. That is link-state routing." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "pc1", label: "PC1", kind: "pc", x: 0, y: 640 },
+      { id: "r1", label: "R1, ID 1.1.1.1", kind: "router", x: 400, y: 320 },
+      { id: "r2", label: "R2, ID 2.2.2.2", kind: "router", x: 1040, y: 0 },
+      { id: "r3", label: "R3, ID 3.3.3.3", kind: "router", x: 1040, y: 640 },
+      { id: "pc2", label: "PC2", kind: "pc", x: 1440, y: 0 },
+      { id: "pc3", label: "PC3", kind: "pc", x: 1440, y: 640 },
+    ],
+    links: [
+      { from: "pc1", to: "r1", medium: "copper" },
+      { from: "r1", to: "r2", medium: "fiber" },
+      { from: "r1", to: "r3", medium: "fiber" },
+      { from: "r2", to: "r3", medium: "fiber" },
+      { from: "r2", to: "pc2", medium: "copper" },
+      { from: "r3", to: "pc3", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Link state",
+      caption: "In link-state routing, each router describes only its own links: which networks it is on, which neighbours it has, and what each link costs. These descriptions are shared with every router, not just neighbours.",
+      show: ["pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1", "r2", "r3"],
+      facts: [{ label: "Concept", value: "link state" }, { label: "OSPF", value: "describe your own links" }],
+      detail: [
+        { p: "Each router has a router ID, a number written like an IP address, that names it in OSPF; here 1.1.1.1, 2.2.2.2 and 3.3.3.3. Lesson 73 explains how it is chosen." },
+      ],
+    },
+    {
+      title: "LSAs",
+      caption: "A router's description of its links is called a link-state advertisement, or LSA. R3 sends its LSA to R1 and R2, and they pass it on unchanged. This passing on is called flooding.",
+      show: ["r1", "r2", "r3", "pc3"],
+      highlight: ["r3"],
+      flow: { from: "r3", to: "r1", label: "LSA from 3.3.3.3", tone: "response" },
+      facts: [{ label: "Concept", value: "LSA" }, { label: "OSPF", value: "flooded to all routers" }],
+      detail: [
+        { p: "Unlike RIP's updates, LSAs are not changed on the way: R1 receives exactly what R3 said about itself. OSPF messages travel directly inside IP, as protocol number 89, to the multicast addresses 224.0.0.5 for all OSPF routers and 224.0.0.6 for designated routers, which lesson 75 explains." },
+      ],
+    },
+    {
+      title: "Same map",
+      caption: "Every router collects all the LSAs in its link-state database, or LSDB. Because everyone receives the same LSAs, every router in the area ends up with exactly the same database: the same map of the network.",
+      show: ["pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1", "r2", "r3"],
+      facts: [{ label: "Concept", value: "LSDB" }, { label: "OSPF", value: "identical on every router" }],
+      detail: [
+        { p: "Routers that have exchanged their databases and agree become fully adjacent. LSAs are refreshed every 30 minutes, and sent at once whenever something changes, so OSPF does not waste bandwidth repeating the whole table every few seconds." },
+      ],
+    },
+    {
+      title: "SPF",
+      caption: "Each router then runs the shortest path first calculation, SPF, on the map, with itself at the centre. It finds the cheapest path to every network, and those paths go into its routing table as O routes.",
+      show: ["pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1"],
+      flow: { from: "r1", to: "r3", label: "shortest path", tone: "request" },
+      facts: [{ label: "Concept", value: "SPF" }, { label: "OSPF", value: "each router computes its own" }],
+      detail: [
+        { p: "The calculation is also called Dijkstra's algorithm, after the scientist who invented it. Every router uses the same map but puts itself at the root, so each gets routes that start from where it stands." },
+      ],
+    },
+    {
+      title: "Cost",
+      caption: "OSPF's metric is cost. Each interface has a cost, and a route's cost is the total of the outgoing interface costs along the way. The default cost is a reference bandwidth of 100 Mbps divided by the interface's bandwidth.",
+      show: ["r1", "r2", "r3", "pc3"],
+      highlight: ["r1", "r3"],
+      facts: [{ label: "Concept", value: "cost" }, { label: "OSPF", value: "100 Mbps / bandwidth" }],
+      detail: [
+        { code: "cost = reference bandwidth / interface bandwidth\n\n10 Mbps     100 / 10      = 10\n100 Mbps    100 / 100     = 1\n1 Gbps      100 / 1000    = 0.1,  rounded up to 1\n10 Gbps     100 / 10000   = 0.01, rounded up to 1", lang: "text" },
+        { p: "Here every link is gigabit, so every interface costs 1. R1's route to R3's LAN costs 2: R1's interface to R3 plus R3's LAN interface, as lesson 66 showed." },
+      ],
+    },
+    {
+      title: "Gig problem",
+      caption: "With the default reference of 100 Mbps, a 100 Mbps link, a gigabit link and a 10-gigabit link all cost 1, so OSPF cannot tell them apart. Engineers raise the reference bandwidth on every router, for example to 100,000 Mbps.",
+      show: ["r1", "r2", "r3"],
+      highlight: ["r1", "r2", "r3"],
+      facts: [{ label: "Concept", value: "reference bandwidth" }, { label: "OSPF", value: "raise it everywhere" }],
+      detail: [
+        { code: "router ospf 1\nauto-cost reference-bandwidth 100000", lang: "ios", where: "device:R1" },
+        { p: "With a reference of 100,000 Mbps, a gigabit link costs 100 and a 10-gigabit link 10, so faster links are preferred. The value must be the same on every router, or they will disagree about which paths are cheapest. The cost can also be set directly on an interface with ip ospf cost." },
+      ],
+    },
+    {
+      title: "Changes",
+      caption: "When the link between R1 and R3 fails, R1 and R3 notice and flood new LSAs at once. Every router updates its map, reruns SPF, and traffic to R3's LAN moves to the path via R2, usually within seconds.",
+      show: ["pc1", "r1", "r2", "r3", "pc3"],
+      highlight: ["r2"],
+      flow: { from: "pc1", to: "pc3", label: "new path via R2", tone: "request" },
+      facts: [{ label: "Concept", value: "convergence" }, { label: "OSPF", value: "seconds, not minutes" }],
+      detail: [
+        { p: "Because every router has the full map, there are no rumours to correct and no counting to infinity. This fast, loop-free convergence is the main reason OSPF replaced RIP." },
+      ],
+    },
+    {
+      title: "Areas",
+      caption: "In a large network, flooding every LSA to every router and rerunning SPF for every change would be too much work. OSPF divides big networks into areas. Area 0, the backbone, joins all the others.",
+      show: ["pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1"],
+      facts: [{ label: "Concept", value: "areas" }, { label: "OSPF", value: "area 0 is the backbone" }],
+      detail: [
+        { p: "Detailed LSAs stay inside their own area, and only summaries cross into others, so a change in one area does not make every router recalculate. A router with interfaces in two areas is an area border router. The CCNA covers single-area OSPF: every router here is in area 0." },
+        { warn: "For the exam: OSPF is a link-state protocol; routers flood LSAs, build an identical LSDB within an area and run SPF. Its metric is cost, by default 100 Mbps divided by interface bandwidth, and its administrative distance is 110. Single-area OSPF uses area 0." },
+      ],
+    },
+  ],
+};

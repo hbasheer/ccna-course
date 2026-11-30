@@ -1,0 +1,115 @@
+export default {
+  id: "80-mpls",
+  number: 80,
+  title: "MPLS: label switching in provider networks",
+  track: "Routing",
+  summary: "Connect a head office and two branches over a provider's MPLS network: why one link per site beats a line between every pair, the CE, PE and P routers, how labels let the provider forward packets quickly, and the difference between layer 3 and layer 2 MPLS VPNs.",
+  kind: "walkthrough",
+  learn: [
+    "Why companies buy MPLS service to connect their sites",
+    "The roles of CE, PE and P routers",
+    "How MPLS labels are added, swapped and removed",
+    "How a layer 3 MPLS VPN exchanges routes with the customer",
+    "How a layer 2 MPLS VPN differs",
+  ],
+  intro: [
+    { p: "So far the routers in this course have been the company's own, linked by its own cables. A company with offices in several cities cannot lay cables between them; it buys connections from a service provider. MPLS, Multiprotocol Label Switching, is one of the most common ways providers deliver that service." },
+    { p: "Think of a courier company with its own private road network between cities. You hand your parcel in at the local depot; the courier sticks on a routing label, its trucks follow the labels without opening the parcel, and the depot at the other end removes the label and delivers it. Here a head office and two branches use one provider's MPLS network." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "hq", label: "Head office CE, 10.1.0.0/16", kind: "router", x: 0, y: 400 },
+      { id: "pe1", label: "PE1", kind: "router", x: 400, y: 400 },
+      { id: "p", label: "P", kind: "router", x: 800, y: 400 },
+      { id: "pe2", label: "PE2", kind: "router", x: 1120, y: 0 },
+      { id: "pe3", label: "PE3", kind: "router", x: 1120, y: 800 },
+      { id: "bra", label: "Branch A CE, 10.2.0.0/16", kind: "router", x: 1440, y: 0 },
+      { id: "brb", label: "Branch B CE, 10.3.0.0/16", kind: "router", x: 1440, y: 800 },
+    ],
+    links: [
+      { from: "hq", to: "pe1", medium: "fiber" },
+      { from: "pe1", to: "p", medium: "fiber" },
+      { from: "p", to: "pe2", medium: "fiber" },
+      { from: "p", to: "pe3", medium: "fiber" },
+      { from: "pe2", to: "bra", medium: "fiber" },
+      { from: "pe3", to: "brb", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "The need",
+      caption: "Connecting every pair of sites with its own leased line gets expensive fast: three sites need three lines, ten sites forty-five. With MPLS, each site needs only one connection to the provider, and every site can reach every other.",
+      show: ["hq", "pe1", "p", "pe2", "pe3", "bra", "brb"],
+      highlight: ["hq", "bra", "brb"],
+      facts: [{ label: "Part", value: "the service" }, { label: "MPLS", value: "one link per site" }],
+      detail: [
+        { p: "This any-to-any reach is called a full mesh, and with MPLS the customer gets it without buying a link per pair. The provider's own network is shared by many customers, yet each sees only its own sites." },
+      ],
+    },
+    {
+      title: "Roles",
+      caption: "Each site's router is a customer edge router, CE. It connects to a provider edge router, PE, at the edge of the provider's network. Inside, provider routers, P, carry traffic between the PEs.",
+      show: ["hq", "pe1", "p", "pe2", "pe3", "bra", "brb"],
+      highlight: ["pe1", "pe2", "pe3", "p"],
+      facts: [{ label: "Part", value: "router roles" }, { label: "MPLS", value: "CE, PE, P" }],
+      detail: [
+        { p: "The CE belongs to the customer, or is managed for it; the PE and P routers belong to the provider. The CE does not need to know anything about MPLS: it just sends ordinary IP packets." },
+      ],
+    },
+    {
+      title: "Label on",
+      caption: "Head office sends a packet for 10.2.5.20 in Branch A. PE1 looks up the destination once and adds a short label in front of the IP header, which says which path through the provider's network to follow.",
+      show: ["hq", "pe1", "p"],
+      highlight: ["pe1"],
+      flow: { from: "hq", to: "pe1", label: "IP packet to 10.2.5.20", tone: "request" },
+      facts: [{ label: "Part", value: "ingress PE" }, { label: "MPLS", value: "push a label" }],
+      detail: [
+        { p: "The label sits between the frame's layer 2 header and the IP header, which is why MPLS is sometimes called layer 2.5. Adding a label is called pushing it." },
+      ],
+    },
+    {
+      title: "Switching",
+      caption: "The P router forwards the packet by its label alone, swapping it for the label the next router expects. It never reads the IP header, so it does not need routes to any customer network.",
+      show: ["pe1", "p", "pe2"],
+      highlight: ["p"],
+      flow: { from: "pe1", to: "p", label: "label 24", tone: "request" },
+      facts: [{ label: "Part", value: "P router" }, { label: "MPLS", value: "swap the label" }],
+      detail: [
+        { p: "Forwarding by a short label in a small table is simple, and it lets the core carry many customers whose private addresses overlap, because the core never looks at those addresses." },
+      ],
+    },
+    {
+      title: "Label off",
+      caption: "PE2 removes the label, called popping it, and forwards the ordinary IP packet to Branch A's CE, which delivers it to 10.2.5.20.",
+      show: ["p", "pe2", "bra"],
+      highlight: ["pe2", "bra"],
+      flow: { from: "pe2", to: "bra", label: "IP packet to 10.2.5.20", tone: "request" },
+      facts: [{ label: "Part", value: "egress PE" }, { label: "MPLS", value: "pop the label" }],
+      detail: [
+        { p: "From the customer's point of view, the whole provider network behaves like a single router hop between sites. Traceroute from head office may show nothing of the provider's core." },
+      ],
+    },
+    {
+      title: "Layer 3 VPN",
+      caption: "In a layer 3 MPLS VPN, the most common kind, each CE exchanges routes with its PE using a routing protocol such as OSPF or BGP, or static routes. The provider carries the routes to the other sites, so each CE learns all the company's networks.",
+      show: ["hq", "pe1", "p", "pe2", "pe3", "bra", "brb"],
+      highlight: ["hq", "pe1"],
+      flow: { from: "hq", to: "pe1", label: "10.1.0.0/16 via OSPF", tone: "response" },
+      facts: [{ label: "Part", value: "layer 3 VPN" }, { label: "MPLS", value: "CE peers with PE" }],
+      detail: [
+        { p: "The PE keeps each customer's routes in a separate table, called a VRF, so two customers can both use 10.1.0.0/16 without clashing. Lesson 81 explains VRFs." },
+      ],
+    },
+    {
+      title: "Layer 2 VPN",
+      caption: "In a layer 2 MPLS VPN, the provider instead behaves like one big switch between the sites. The CEs are on the same subnet and become routing neighbours with each other directly, and the provider takes no part in the customer's routing.",
+      show: ["hq", "pe1", "p", "pe2", "pe3", "bra", "brb"],
+      highlight: ["hq", "bra", "brb"],
+      facts: [{ label: "Part", value: "layer 2 VPN" }, { label: "MPLS", value: "provider acts as a switch" }],
+      detail: [
+        { p: "A layer 2 service that joins many sites is often sold as VPLS or Metro Ethernet. It gives the customer full control of routing, at the cost of managing it themselves." },
+        { warn: "For the exam: MPLS is a provider WAN service that forwards by labels. CE routers belong to the customer, PE routers are at the provider's edge, and P routers form the core. In a layer 3 MPLS VPN the CE exchanges routes with the PE; in a layer 2 MPLS VPN the provider acts as a switch and the CEs peer with each other." },
+      ],
+    },
+  ],
+};

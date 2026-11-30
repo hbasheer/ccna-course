@@ -1,0 +1,147 @@
+export default {
+  id: "75-ospf-network-types",
+  number: 75,
+  title: "OSPF network types: point-to-point, broadcast, DR and BDR",
+  track: "Routing",
+  summary: "Put four routers on one Ethernet segment and see why OSPF elects a designated router and a backup, how priority and router ID decide the election, why the result sticks, and why links between just two routers are better set to point-to-point.",
+  kind: "walkthrough",
+  learn: [
+    "The OSPF network types broadcast and point-to-point, and their defaults",
+    "Why shared segments elect a designated router (DR) and a backup (BDR)",
+    "How priority and router ID decide the election, and that it does not preempt",
+    "How to read FULL/DR, FULL/BDR and 2WAY/DROTHER",
+    "When and how to set an interface to point-to-point",
+  ],
+  intro: [
+    { p: "Lessons 73 and 74 showed FULL/DR in the neighbour list without explaining it. On some kinds of link, OSPF chooses one router to act as a hub for sharing the map, to save work. This lesson explains when that happens and how the choice is made." },
+    { p: "Think of a meeting of many people who all need the same news. Instead of everyone phoning everyone else, the group picks one person to collect and pass on updates, and a deputy in case that person leaves. Here, four routers share one switch, on 192.168.100.0/24, with router IDs 1.1.1.1 to 4.4.4.4." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "r1", label: "R1, 1.1.1.1", kind: "router", x: 0, y: 0 },
+      { id: "r2", label: "R2, 2.2.2.2", kind: "router", x: 1440, y: 0 },
+      { id: "sw", label: "SW1, 192.168.100.0/24", kind: "switch", x: 720, y: 400 },
+      { id: "r3", label: "R3, 3.3.3.3", kind: "router", x: 0, y: 800 },
+      { id: "r4", label: "R4, 4.4.4.4", kind: "router", x: 1440, y: 800 },
+    ],
+    links: [
+      { from: "r1", to: "sw", medium: "copper" },
+      { from: "r2", to: "sw", medium: "copper" },
+      { from: "r3", to: "sw", medium: "copper" },
+      { from: "r4", to: "sw", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Types",
+      caption: "Every OSPF interface has a network type. Ethernet interfaces default to broadcast, where many routers may share the link and a DR is elected. Serial links default to point-to-point, where there is only ever one neighbour and no DR.",
+      show: ["r1", "r2", "sw", "r3", "r4"],
+      highlight: ["sw"],
+      facts: [{ label: "Topic", value: "network type" }, { label: "Key point", value: "Ethernet = broadcast" }],
+      detail: [
+        { p: "OSPF has other types, such as non-broadcast for old frame relay networks, but broadcast and point-to-point are the two the CCNA expects you to configure and recognise." },
+      ],
+    },
+    {
+      title: "Too many",
+      caption: "If every router on the segment became fully adjacent with every other, four routers would need six adjacencies, and ten routers forty-five. Every change would be flooded over all of them, many times.",
+      show: ["r1", "r2", "sw", "r3", "r4"],
+      highlight: ["r1", "r2", "r3", "r4"],
+      facts: [{ label: "Topic", value: "the problem" }, { label: "Key point", value: "n × (n - 1) / 2" }],
+      detail: [
+        { code: "routers   adjacencies if all fully adjacent\n4         4 × 3 / 2  = 6\n10        10 × 9 / 2 = 45", lang: "text" },
+      ],
+    },
+    {
+      title: "DR and BDR",
+      caption: "So the segment elects a designated router, the DR, and a backup designated router, the BDR. Every other router, called a DROTHER, becomes fully adjacent only with the DR and the BDR.",
+      show: ["r1", "r2", "sw", "r3", "r4"],
+      highlight: ["r3", "r4"],
+      facts: [{ label: "Topic", value: "the solution" }, { label: "Key point", value: "full only with DR and BDR" }],
+      detail: [
+        { p: "A DROTHER sends its updates to 224.0.0.6, which only the DR and BDR listen to. The DR then floods them to 224.0.0.5, all OSPF routers. The BDR listens to everything too, ready to take over at once if the DR fails. Two DROTHERs stay at 2-Way with each other, which is normal." },
+      ],
+    },
+    {
+      title: "Election",
+      caption: "The router with the highest interface priority becomes DR, and the second highest BDR. Priority is 1 by default, so with all four at 1, the highest router ID wins: R4 is DR and R3 is BDR.",
+      show: ["r1", "r2", "sw", "r3", "r4"],
+      highlight: ["r4", "r3"],
+      facts: [{ label: "Topic", value: "election" }, { label: "Key point", value: "priority, then router ID" }],
+      detail: [
+        { p: "Priority is set per interface, from 0 to 255. A router with priority 0 can never become DR or BDR on that segment, which is useful for small routers that should not carry the extra work." },
+      ],
+    },
+    {
+      title: "It sticks",
+      caption: "The election is not preemptive. If a router with a higher priority joins later, it does not take over; the current DR keeps the role until it fails or OSPF is restarted. When the DR fails, the BDR is promoted and a new BDR is elected.",
+      show: ["r1", "r2", "sw", "r3", "r4"],
+      highlight: ["r4"],
+      facts: [{ label: "Topic", value: "no preemption" }, { label: "Key point", value: "the DR keeps its role" }],
+      detail: [
+        { p: "This avoids disruption: replacing the DR means rebuilding adjacencies across the whole segment. It also means the DR is often simply whichever router booted first, so engineers set priorities deliberately." },
+      ],
+    },
+    {
+      title: "Priority",
+      caption: "The engineer wants R1, the most powerful router, as DR. ip ospf priority 100 on its segment interface does that, but only after the OSPF processes restart. Then R1 becomes DR and R4, highest of the rest, BDR.",
+      show: ["r1", "sw"],
+      highlight: ["r1"],
+      facts: [{ label: "Topic", value: "set priority" }, { label: "Key point", value: "ip ospf priority 100" }],
+      detail: [
+        { code: "configure terminal\ninterface GigabitEthernet0/0/0\nip ospf priority 100\nend\nclear ip ospf process", lang: "ios", where: "device:R1" },
+        { p: "clear ip ospf process asks for confirmation, then drops and rebuilds every adjacency on this router, so it is done in a maintenance window. Clearing it on the current DR and BDR too, R4 and then R3, makes R1, by then the BDR, take over as DR." },
+      ],
+    },
+    {
+      title: "Read it",
+      caption: "From R2, a DROTHER, show ip ospf neighbor lists R1 as FULL/DR, R4 as FULL/BDR, and R3 as 2WAY/DROTHER. The part after the slash is the neighbour's role, not R2's.",
+      show: ["r1", "r2", "sw", "r3", "r4"],
+      highlight: ["r2"],
+      facts: [{ label: "Topic", value: "verification" }, { label: "Key point", value: "2WAY/DROTHER is normal" }],
+      detail: [
+        { code: "show ip ospf neighbor", lang: "ios", where: "device:R2" },
+        { p: "The Pri column shows each neighbour's priority. show ip ospf interface on any router gives the DR and BDR of the segment with their addresses." },
+      ],
+      result: {
+        view: "terminal",
+        title: "R2",
+        where: "device:R2",
+        prompt: "R2#",
+        lines: [
+          "R2# show ip ospf neighbor",
+          "",
+          "Neighbor ID     Pri   State           Dead Time   Address         Interface",
+          "1.1.1.1         100   [[FULL/DR]]         00:00:38    192.168.100.1   GigabitEthernet0/0/0",
+          "3.3.3.3           1   [[2WAY/DROTHER]]    00:00:34    192.168.100.3   GigabitEthernet0/0/0",
+          "4.4.4.4           1   [[FULL/BDR]]        00:00:31    192.168.100.4   GigabitEthernet0/0/0",
+        ],
+      },
+    },
+    {
+      title: "Two routers",
+      caption: "Back on the three-router triangle of lesson 74, each link joins only two routers, so a DR adds nothing but a wait. ip ospf network point-to-point on both ends skips the election, and the neighbour shows as FULL/ -.",
+      show: ["r1", "r2"],
+      highlight: ["r1", "r2"],
+      facts: [{ label: "Topic", value: "point-to-point" }, { label: "Key point", value: "no DR, faster" }],
+      detail: [
+        { code: "interface GigabitEthernet0/0/1\nip ospf network point-to-point", lang: "ios", where: "device:R1" },
+        { p: "Both ends must use the same type. Here only the link to R2 has been changed so far, so R3 still shows FULL/DR. A broadcast end and a point-to-point end may still become neighbours, but they disagree about the map and routes go missing, a fault lesson 77 covers." },
+        { warn: "For the exam: Ethernet defaults to broadcast, with a DR and BDR; serial defaults to point-to-point, without them. The highest priority wins, default 1, then the highest router ID; priority 0 never becomes DR. The election does not preempt. DROTHERs are Full with the DR and BDR and 2-Way with each other." },
+      ],
+      result: {
+        view: "terminal",
+        title: "R1",
+        where: "device:R1",
+        prompt: "R1#",
+        lines: [
+          "R1# show ip ospf neighbor",
+          "",
+          "Neighbor ID     Pri   State           Dead Time   Address         Interface",
+          "2.2.2.2           0   [[FULL/  -]]        00:00:36    10.0.12.2       GigabitEthernet0/0/1",
+          "3.3.3.3           1   FULL/DR         00:00:33    10.0.13.2       GigabitEthernet0/0/2",
+        ],
+      },
+    },
+  ],
+};

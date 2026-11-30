@@ -1,0 +1,125 @@
+export default {
+  id: "67-static-vs-dynamic",
+  number: 67,
+  title: "Static vs dynamic routing",
+  track: "Routing",
+  summary: "Fill the three-router network's tables two ways: by typing every route in by hand, and by letting the routers tell each other with a routing protocol. Cut a link and watch which one copes, then see why most networks use both.",
+  kind: "walkthrough",
+  learn: [
+    "What static and dynamic routing are",
+    "Why every remote network, in both directions, needs a route",
+    "The strengths and weaknesses of static routes",
+    "What a routing protocol does and what it costs",
+    "The families of routing protocols: interior and exterior, distance vector and link state",
+  ],
+  intro: [
+    { p: "Connected routes appear by themselves, as lesson 51 showed, but a router only knows the networks on its own interfaces. R1 has no idea that 172.16.3.0 exists behind R3 until something tells it. There are two ways to tell it." },
+    { p: "Think of travel directions. You can write every route on a card before the trip, or use a satellite navigator that hears about traffic jams and changes the route as you go. Static routing is the card; dynamic routing is the navigator." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "internet", label: "Internet", kind: "cloud", x: 0, y: 0 },
+      { id: "pc1", label: "PC1", kind: "pc", x: 0, y: 640 },
+      { id: "r1", label: "R1", kind: "router", x: 400, y: 320 },
+      { id: "r2", label: "R2", kind: "router", x: 1040, y: 0 },
+      { id: "r3", label: "R3", kind: "router", x: 1040, y: 640 },
+      { id: "pc2", label: "PC2", kind: "pc", x: 1440, y: 0 },
+      { id: "pc3", label: "PC3", kind: "pc", x: 1440, y: 640 },
+    ],
+    links: [
+      { from: "internet", to: "r1", medium: "fiber" },
+      { from: "pc1", to: "r1", medium: "copper" },
+      { from: "r1", to: "r2", medium: "fiber" },
+      { from: "r1", to: "r3", medium: "fiber" },
+      { from: "r2", to: "r3", medium: "fiber" },
+      { from: "r2", to: "pc2", medium: "copper" },
+      { from: "r3", to: "pc3", medium: "copper" },
+    ],
+  },
+  steps: [
+    {
+      title: "Two ways",
+      caption: "A route can be typed in by an engineer, which is called static routing, or learned from neighbouring routers through a routing protocol, which is called dynamic routing. Either way it ends up as a line in the routing table.",
+      show: ["internet", "pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1", "r2", "r3"],
+      facts: [{ label: "Method", value: "static or dynamic" }, { label: "Fit", value: "it depends" }],
+      detail: [
+        { p: "Static routes show code S in the table and dynamic ones show the protocol's code, such as O for OSPF, as lesson 64 explained." },
+      ],
+    },
+    {
+      title: "Static",
+      caption: "With static routing, the engineer types one line per remote network on every router. R1 needs routes to R2's and R3's LANs; R2 needs routes to R1's and R3's; R3 needs routes to R1's and R2's.",
+      show: ["pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1"],
+      facts: [{ label: "Method", value: "static" }, { label: "Fit", value: "small, stable networks" }],
+      detail: [
+        { code: "ip route 172.16.2.0 255.255.255.0 10.0.12.2\nip route 172.16.3.0 255.255.255.0 10.0.13.2", lang: "ios", where: "device:R1" },
+        { warn: "Every route needs a way back. If R1 knows how to reach 172.16.3.0 but R3 has no route to 192.168.1.0, PC1's pings reach PC3 but the replies are dropped. A missing return route is the classic static routing mistake; lesson 70 hunts it down." },
+      ],
+    },
+    {
+      title: "Good at",
+      caption: "Static routes are simple to understand, behave exactly as typed, send no routing updates, so they use almost no processor time or link bandwidth, and reveal nothing to neighbours. They are ideal for a default route to the provider and for a branch with only one way out.",
+      show: ["internet", "r1", "r2"],
+      highlight: ["r1"],
+      flow: { from: "r1", to: "internet", label: "static default", tone: "request" },
+      facts: [{ label: "Method", value: "static" }, { label: "Fit", value: "default and stub routes" }],
+      detail: [
+        { p: "A network with only one connection to the rest of the world is called a stub network. There is nothing to choose between, so a single static default route is all it needs. Lesson 68 covers the kinds of static route." },
+      ],
+    },
+    {
+      title: "Weak at",
+      caption: "Static routes do not adapt. If the link between R1 and R3 fails, R1's static route to 172.16.3.0 via R3 has nowhere to go, even though a path through R2 still exists. Someone has to notice and change it.",
+      show: ["pc1", "r1", "r2", "r3", "pc3"],
+      highlight: ["r1", "r3"],
+      facts: [{ label: "Method", value: "static" }, { label: "Fit", value: "does not adapt" }],
+      detail: [
+        { p: "They also grow badly. With 3 routers this network needs 6 static routes; with 50 routers and 50 networks it would need thousands, each a chance for a typo. A floating static route, in lesson 68, adds a typed-in backup, but it still cannot react to every failure." },
+      ],
+    },
+    {
+      title: "Dynamic",
+      caption: "With a routing protocol, each router tells its neighbours about the networks it knows, and they pass it on. Within seconds every router has a route to every network, without anyone typing them.",
+      show: ["pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1", "r2", "r3"],
+      flow: { from: "r2", to: "r1", label: "I can reach 172.16.2.0", tone: "response" },
+      facts: [{ label: "Method", value: "dynamic" }, { label: "Fit", value: "growing networks" }],
+      detail: [
+        { p: "The engineer only tells each router which of its interfaces should take part. Adding a new branch then needs configuration on the new router alone; everyone else learns about it automatically." },
+      ],
+    },
+    {
+      title: "Adapts",
+      caption: "Now cut the link between R1 and R3 again. The routers notice that their neighbour has gone quiet, recalculate, and send traffic for 172.16.3.0 through R2 instead. Recovering from a change like this is called convergence.",
+      show: ["pc1", "r1", "r2", "r3", "pc3"],
+      highlight: ["r2"],
+      flow: { from: "pc1", to: "pc3", label: "rerouted via R2", tone: "request" },
+      facts: [{ label: "Method", value: "dynamic" }, { label: "Fit", value: "adapts by itself" }],
+      detail: [
+        { p: "A network has converged when every router again agrees on the routes. OSPF usually converges within seconds; older protocols such as RIP, in lesson 71, could take minutes." },
+      ],
+    },
+    {
+      title: "Costs",
+      caption: "Dynamic routing has costs too. Routers spend processor time and memory on it, send messages across every link, and need careful configuration. A protocol left unprotected can also accept false routes from an attacker.",
+      show: ["r1", "r2", "r3"],
+      highlight: ["r1", "r2", "r3"],
+      facts: [{ label: "Method", value: "dynamic" }, { label: "Fit", value: "uses resources" }],
+      detail: [
+        { p: "On modern routers the resources are small. The bigger cost is understanding: when something goes wrong, the engineer must know how the protocol thinks, which is what lessons 72 to 77 teach for OSPF." },
+      ],
+    },
+    {
+      title: "Both",
+      caption: "Most networks mix the two: a routing protocol between the company's own routers, and a static default route to the internet provider. Static routes also act as backups and cover the odd special case.",
+      show: ["internet", "pc1", "r1", "r2", "r3", "pc2", "pc3"],
+      highlight: ["r1"],
+      facts: [{ label: "Method", value: "static and dynamic" }, { label: "Fit", value: "most networks" }],
+      detail: [
+        { p: "Routing protocols come in families. Interior gateway protocols, IGPs, run inside one organisation: OSPF, EIGRP and RIP. The exterior gateway protocol, BGP, runs between organisations across the internet, in lesson 79. IGPs also split into distance vector protocols, which pass on distances, and link state protocols, which share a map; lessons 71 and 72 compare them." },
+      ],
+    },
+  ],
+};

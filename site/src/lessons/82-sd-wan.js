@@ -1,0 +1,116 @@
+export default {
+  id: "82-sd-wan",
+  number: 82,
+  title: "SD-WAN: many links, one smart network",
+  track: "Routing",
+  summary: "See how SD-WAN lets a branch use MPLS, broadband and LTE together: encrypted tunnels over every link form one overlay, central controllers hand out policy, new routers set themselves up, and each application is steered to the link that suits it best.",
+  kind: "walkthrough",
+  learn: [
+    "Why traditional MPLS-only WANs became a problem",
+    "What the overlay and underlay are in SD-WAN",
+    "The jobs of the SD-WAN controllers: management, control and orchestration",
+    "How zero-touch provisioning brings up a new branch",
+    "How application-aware routing picks a link per application",
+  ],
+  intro: [
+    { p: "Lesson 80 connected sites with a provider's MPLS service: reliable, but expensive and slow to grow. Meanwhile, ordinary internet connections became fast and cheap, and many applications moved to the cloud. Software-defined WAN, SD-WAN, lets a company use all these links together and manage them from one place." },
+    { p: "Think of a delivery firm with vans, motorbikes and trains. A central office decides the rules: urgent letters by motorbike, heavy parcels by train, and switch at once if a road is jammed. Each depot follows the rules automatically. Here a head office and a branch each have an MPLS link and an internet link, and the branch has LTE as well." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "ctrl", label: "SD-WAN controllers", kind: "server", x: 720, y: 0 },
+      { id: "hq", label: "Head office edge", kind: "router", x: 0, y: 480 },
+      { id: "mpls", label: "MPLS", kind: "cloud", x: 720, y: 320 },
+      { id: "inet", label: "Internet", kind: "cloud", x: 720, y: 640 },
+      { id: "br", label: "Branch edge", kind: "router", x: 1440, y: 480 },
+      { id: "lte", label: "LTE network", kind: "cloud", x: 1120, y: 880 },
+    ],
+    links: [
+      { from: "hq", to: "mpls", medium: "fiber" },
+      { from: "hq", to: "inet", medium: "fiber" },
+      { from: "br", to: "mpls", medium: "fiber" },
+      { from: "br", to: "inet", medium: "copper" },
+      { from: "br", to: "lte", medium: "wireless" },
+      { from: "lte", to: "inet", medium: "fiber" },
+      { from: "ctrl", to: "inet", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Old WAN",
+      caption: "In a traditional WAN, every branch reaches everything over MPLS, even cloud services: traffic travels to head office and out through its internet link. Adding bandwidth means ordering more MPLS capacity, which is costly and takes weeks.",
+      show: ["hq", "mpls", "br", "inet"],
+      highlight: ["mpls"],
+      flow: { from: "br", to: "mpls", label: "all traffic via head office", tone: "request" },
+      facts: [{ label: "Part", value: "the problem" }, { label: "SD-WAN", value: "MPLS only, backhauled" }],
+      detail: [
+        { p: "Sending cloud traffic back through head office is called backhauling. It wastes the expensive MPLS link and adds delay to every cloud application the branch uses." },
+      ],
+    },
+    {
+      title: "Every link",
+      caption: "SD-WAN uses whatever links a site has: MPLS, broadband internet, LTE or 5G. All of them carry traffic at the same time, rather than leaving the cheaper ones idle as cold backups.",
+      show: ["hq", "mpls", "inet", "br", "lte"],
+      highlight: ["mpls", "inet", "lte"],
+      facts: [{ label: "Part", value: "transports" }, { label: "SD-WAN", value: "MPLS, internet, LTE" }],
+      detail: [
+        { p: "Each kind of link is called a transport. Broadband is cheap and fast but has no guarantees; MPLS is dependable but costly; LTE goes anywhere a phone signal reaches. Using them together gives both capacity and resilience." },
+      ],
+    },
+    {
+      title: "Overlay",
+      caption: "The edge routers build encrypted tunnels to each other over every transport. These tunnels form one virtual network, the overlay, on top of the physical links, the underlay. Traffic is safe even when it crosses the public internet.",
+      show: ["hq", "mpls", "inet", "br", "lte"],
+      highlight: ["hq", "br"],
+      flow: { from: "br", to: "hq", label: "IPsec tunnel over the internet", tone: "request" },
+      facts: [{ label: "Part", value: "overlay" }, { label: "SD-WAN", value: "IPsec tunnels" }],
+      detail: [
+        { p: "The tunnels use IPsec, which lesson 105 explains. The underlay only has to deliver packets between the routers' public addresses; it never sees what is inside the tunnels." },
+      ],
+    },
+    {
+      title: "Controllers",
+      caption: "Central controllers run the network. A management controller gives engineers one dashboard for every site. A control controller hands out routes and policy to the edge routers. An orchestration controller checks the identity of each router that joins.",
+      show: ["ctrl", "inet", "hq", "br"],
+      highlight: ["ctrl"],
+      flow: { from: "ctrl", to: "br", label: "routes and policy", tone: "response" },
+      facts: [{ label: "Part", value: "controllers" }, { label: "SD-WAN", value: "management, control, orchestration" }],
+      detail: [
+        { p: "In Cisco Catalyst SD-WAN they are called SD-WAN Manager, SD-WAN Controller and SD-WAN Validator, formerly vManage, vSmart and vBond; the edge routers are WAN Edge devices. The controllers decide; the edge routers forward. Lesson 165 returns to this split between the control plane and the data plane." },
+      ],
+    },
+    {
+      title: "Zero-touch",
+      caption: "A new branch router arrives in a box. Someone with no networking knowledge plugs in power and an internet cable. The router contacts the controllers, proves its identity, downloads its configuration and joins the overlay on its own.",
+      show: ["ctrl", "inet", "br"],
+      highlight: ["br"],
+      facts: [{ label: "Part", value: "zero-touch" }, { label: "SD-WAN", value: "no engineer on site" }],
+      detail: [
+        { p: "This is called zero-touch provisioning. Opening a new branch no longer means sending an engineer, and every branch gets exactly the same, centrally defined settings." },
+      ],
+    },
+    {
+      title: "Per app",
+      caption: "The edge routers keep measuring delay, loss and jitter on every path. Policy says which application needs what: voice calls take the path with the lowest delay, file backups take the cheapest. If MPLS starts dropping packets, calls move to the internet path within seconds.",
+      show: ["hq", "mpls", "inet", "br", "lte"],
+      highlight: ["br"],
+      flow: { from: "br", to: "inet", label: "voice moves to the better path", tone: "request" },
+      facts: [{ label: "Part", value: "application-aware" }, { label: "SD-WAN", value: "best path per app" }],
+      detail: [
+        { p: "This is application-aware routing. Classic routing protocols choose one best path per destination; SD-WAN chooses per application, and keeps choosing as conditions change. Lessons 127 and 128 return to delay, loss and jitter with quality of service." },
+      ],
+    },
+    {
+      title: "Cloud direct",
+      caption: "Traffic for cloud services leaves the branch straight through its own internet link, instead of being backhauled to head office. Office applications feel faster and the MPLS link is freed for internal traffic.",
+      show: ["ctrl", "inet", "br", "hq", "mpls"],
+      highlight: ["br", "inet"],
+      flow: { from: "br", to: "inet", label: "cloud traffic exits locally", tone: "request" },
+      facts: [{ label: "Part", value: "local breakout" }, { label: "SD-WAN", value: "direct internet access" }],
+      detail: [
+        { p: "Letting branches use the internet directly means each branch needs security there too, so SD-WAN edge routers often include a firewall, or send traffic to a cloud security service." },
+        { warn: "For the exam: SD-WAN builds an encrypted overlay over any transport, such as MPLS, broadband and LTE. It is managed centrally by controllers that separate the control plane from the data plane, supports zero-touch provisioning, and steers each application to the best path with application-aware routing." },
+      ],
+    },
+  ],
+};

@@ -62,6 +62,25 @@ import subnettingFast from "./60-subnetting-fast.js";
 import vlsm from "./61-vlsm.js";
 import supernetting from "./62-supernetting.js";
 import troubleshootAddressing from "./63-troubleshoot-addressing.js";
+import routingTable from "./64-routing-table.js";
+import defaultGateway from "./65-default-gateway.js";
+import routeSelection from "./66-route-selection.js";
+import staticVsDynamic from "./67-static-vs-dynamic.js";
+import staticIpv4 from "./68-static-ipv4.js";
+import staticIpv6 from "./69-static-ipv6.js";
+import troubleshootStatic from "./70-troubleshoot-static.js";
+import rip from "./71-rip.js";
+import ospfConcepts from "./72-ospf-concepts.js";
+import ospfNeighbors from "./73-ospf-neighbors.js";
+import ospfConfig from "./74-ospf-config.js";
+import ospfNetworkTypes from "./75-ospf-network-types.js";
+import ospfv3 from "./76-ospfv3.js";
+import ospfTroubleshoot from "./77-ospf-troubleshoot.js";
+import eigrp from "./78-eigrp.js";
+import bgp from "./79-bgp.js";
+import mpls from "./80-mpls.js";
+import vrfs from "./81-vrfs.js";
+import sdWan from "./82-sd-wan.js";
 
 export const lessons = [
   startHere,
@@ -128,4 +147,23 @@ export const lessons = [
   vlsm,
   supernetting,
   troubleshootAddressing,
+  routingTable,
+  defaultGateway,
+  routeSelection,
+  staticVsDynamic,
+  staticIpv4,
+  staticIpv6,
+  troubleshootStatic,
+  rip,
+  ospfConcepts,
+  ospfNeighbors,
+  ospfConfig,
+  ospfNetworkTypes,
+  ospfv3,
+  ospfTroubleshoot,
+  eigrp,
+  bgp,
+  mpls,
+  vrfs,
+  sdWan,
 ];

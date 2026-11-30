@@ -1,0 +1,116 @@
+export default {
+  id: "108-mpls-vpn",
+  number: 108,
+  title: "MPLS VPNs",
+  track: "Tunnels and VPNs",
+  summary: "See how one provider carries two customers who both use 10.1.0.0/16 and 10.2.0.0/16 without mixing them up: a VRF per customer on each edge router, route distinguishers that make the overlapping routes unique, route targets that decide who gets which routes, BGP to carry them, and two labels on every packet.",
+  kind: "walkthrough",
+  learn: [
+    "How VRFs on provider edge routers keep customers apart",
+    "What a route distinguisher does",
+    "What route targets do",
+    "How MP-BGP carries customer routes between edge routers",
+    "Why each packet carries two MPLS labels",
+  ],
+  intro: [
+    { p: "Lesson 80 showed MPLS from the customer's side: one link per site, and the provider makes all sites reach each other. Lesson 81 showed VRFs, separate routing tables in one router. A layer 3 MPLS VPN combines them, and this lesson looks inside the provider to see how." },
+    { p: "Think of a courier with two client companies that both number their offices 1 and 2. The courier writes the company's name in front of every office number, keeps each company's address book separate, and puts two labels on every parcel: one for the depot, one for the company. The provider is AS 64501, with edge routers PE1 and PE2." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "cea1", label: "Customer A site 1 10.1.0.0/16", kind: "router", x: 0, y: 0 },
+      { id: "ceb1", label: "Customer B site 1 10.1.0.0/16", kind: "router", x: 0, y: 800 },
+      { id: "pe1", label: "PE1", kind: "router", x: 400, y: 400 },
+      { id: "p", label: "P", kind: "router", x: 760, y: 400 },
+      { id: "pe2", label: "PE2", kind: "router", x: 1120, y: 400 },
+      { id: "cea2", label: "Customer A site 2 10.2.0.0/16", kind: "router", x: 1480, y: 0 },
+      { id: "ceb2", label: "Customer B site 2 10.2.0.0/16", kind: "router", x: 1480, y: 800 },
+    ],
+    links: [
+      { from: "cea1", to: "pe1", medium: "fiber" },
+      { from: "ceb1", to: "pe1", medium: "fiber" },
+      { from: "pe1", to: "p", medium: "fiber" },
+      { from: "p", to: "pe2", medium: "fiber" },
+      { from: "pe2", to: "cea2", medium: "fiber" },
+      { from: "pe2", to: "ceb2", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "Overlap",
+      caption: "Customer A and customer B both use 10.1.0.0/16 at site 1 and 10.2.0.0/16 at site 2. They chose private addresses independently, as anyone may. The provider must carry both without ever sending A's traffic to B.",
+      show: ["cea1", "ceb1", "pe1", "p", "pe2", "cea2", "ceb2"],
+      highlight: ["cea1", "ceb1"],
+      facts: [{ label: "Part", value: "the problem" }, { label: "MPLS VPN", value: "same prefixes, two customers" }],
+      detail: [
+        { p: "An ordinary routing table cannot tell whether 10.2.0.0/16 means customer A's network or customer B's, so ordinary routing cannot solve this. Everything that follows exists to keep the two copies apart." },
+      ],
+    },
+    {
+      title: "VRFs",
+      caption: "PE1 and PE2 each have one VRF per customer, CUST-A and CUST-B. The port facing each customer site is placed in that customer's VRF, so each customer's routes live in their own table on the edge router, exactly as in lesson 81.",
+      show: ["cea1", "ceb1", "pe1", "pe2", "cea2", "ceb2"],
+      highlight: ["pe1", "pe2"],
+      facts: [{ label: "Part", value: "VRFs" }, { label: "MPLS VPN", value: "one table per customer" }],
+      detail: [
+        { code: "vrf definition CUST-A\nrd 64501:1\naddress-family ipv4\nroute-target export 64501:1\nroute-target import 64501:1", lang: "ios", where: "device:PE1" },
+        { p: "Each customer router, a CE, exchanges routes with its PE using static routes, OSPF or BGP, inside that VRF. The P router in the middle has no VRFs and knows nothing about customers." },
+      ],
+    },
+    {
+      title: "RD",
+      caption: "To carry both customers' routes across the provider in one routing protocol, PE1 puts a route distinguisher in front of each. Customer A's 10.1.0.0/16 becomes 64501:1:10.1.0.0/16, and B's becomes 64501:2:10.1.0.0/16. The two are now different routes.",
+      show: ["pe1", "p", "pe2"],
+      highlight: ["pe1"],
+      facts: [{ label: "Part", value: "route distinguisher" }, { label: "MPLS VPN", value: "makes routes unique" }],
+      detail: [
+        { p: "The RD plus the IPv4 prefix is called a VPNv4 route. The RD carries no meaning beyond uniqueness; it does not decide which customer receives the route. That is the job of route targets." },
+      ],
+    },
+    {
+      title: "MP-BGP",
+      caption: "PE1 and PE2 exchange the VPNv4 routes with BGP, the protocol from lesson 79, in a version that can carry them, called MP-BGP. With each route, PE1 also sends a VPN label that will tell it later which customer a packet belongs to.",
+      show: ["pe1", "p", "pe2"],
+      highlight: ["pe1", "pe2"],
+      flow: { from: "pe1", to: "pe2", label: "64501:1:10.1.0.0/16, label 18", tone: "response" },
+      facts: [{ label: "Part", value: "MP-BGP" }, { label: "MPLS VPN", value: "carries VPNv4 routes" }],
+      detail: [
+        { p: "This BGP session is internal to the provider, between its own edge routers, so it is iBGP with administrative distance 200. The provider's core still runs an interior protocol such as OSPF so that PE1 and PE2 can reach each other." },
+      ],
+    },
+    {
+      title: "RT",
+      caption: "Each route is also tagged with a route target. PE1 exports customer A's routes with route target 64501:1, and PE2 imports routes with 64501:1 into its CUST-A VRF only. So customer A's site 2 learns 10.1.0.0/16, and customer B never sees it.",
+      show: ["cea1", "pe1", "pe2", "cea2"],
+      highlight: ["pe2", "cea2"],
+      facts: [{ label: "Part", value: "route target" }, { label: "MPLS VPN", value: "decides who imports" }],
+      detail: [
+        { p: "Because import and export are separate, route targets can build more than simple full-mesh VPNs: a hub site that sees every branch while branches see only the hub, or a shared services VRF that several customers can reach." },
+      ],
+    },
+    {
+      title: "Two labels",
+      caption: "A packet from customer A site 1 to 10.2.5.20 reaches PE1 in the CUST-A VRF. PE1 adds two labels: an inner VPN label, which PE2 gave for customer A's route, and an outer transport label to reach PE2. The P router swaps only the outer label.",
+      show: ["cea1", "pe1", "p", "pe2", "cea2"],
+      highlight: ["p"],
+      flow: { from: "pe1", to: "pe2", label: "outer label to PE2, inner label for A", tone: "request" },
+      facts: [{ label: "Part", value: "forwarding" }, { label: "MPLS VPN", value: "transport and VPN labels" }],
+      detail: [
+        { code: "| transport label | VPN label | IP 10.1.5.20 -> 10.2.5.20 | data |", lang: "text" },
+        { p: "The outer, transport label gets the packet across the core to PE2, exactly as in lesson 80. The inner label is what lets PE2 hand it to the right customer." },
+      ],
+    },
+    {
+      title: "Delivered",
+      caption: "PE2 removes the labels, reads the VPN label, and knows the packet belongs in VRF CUST-A. It looks up 10.2.5.20 in that table and sends it to customer A's site 2. Customer B's identical addresses are never involved.",
+      show: ["pe2", "cea2", "ceb2"],
+      highlight: ["pe2", "cea2"],
+      flow: { from: "pe2", to: "cea2", label: "plain IP to 10.2.5.20", tone: "request" },
+      facts: [{ label: "Part", value: "delivery" }, { label: "MPLS VPN", value: "VPN label picks the VRF" }],
+      detail: [
+        { p: "Separation comes from VRFs and labels, not from encryption. Customer traffic is kept apart and never touches the internet, but it is not encrypted inside the provider. Customers who need encryption run IPsec over the MPLS VPN as well." },
+        { warn: "Key points: a layer 3 MPLS VPN keeps customers apart with a VRF per customer on each PE. A route distinguisher makes overlapping prefixes unique as VPNv4 routes; route targets control which VRFs import them; MP-BGP carries them between PEs. Packets carry an outer transport label and an inner VPN label." },
+      ],
+    },
+  ],
+};

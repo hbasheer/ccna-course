@@ -95,6 +95,18 @@ import rapidPvst from "./93-rapid-pvst.js";
 import stpGuards from "./94-stp-guards.js";
 import etherchannel from "./95-etherchannel.js";
 import vxlan from "./96-vxlan.js";
+import natConfig from "./97-nat-config.js";
+import dhcpConfig from "./98-dhcp-config.js";
+import dhcpTroubleshoot from "./99-dhcp-troubleshoot.js";
+import ntpConfig from "./100-ntp-config.js";
+import dnsOnIos from "./101-dns-on-ios.js";
+import iosFiles from "./102-ios-files.js";
+import vpnTunnels from "./103-vpn-tunnels.js";
+import siteToSiteRemote from "./104-site-to-site-remote.js";
+import ipsec from "./105-ipsec.js";
+import ipsecVsSslVpn from "./106-ipsec-vs-ssl-vpn.js";
+import greIpsec from "./107-gre-ipsec.js";
+import mplsVpn from "./108-mpls-vpn.js";
 
 export const lessons = [
   startHere,
@@ -194,4 +206,16 @@ export const lessons = [
   stpGuards,
   etherchannel,
   vxlan,
+  natConfig,
+  dhcpConfig,
+  dhcpTroubleshoot,
+  ntpConfig,
+  dnsOnIos,
+  iosFiles,
+  vpnTunnels,
+  siteToSiteRemote,
+  ipsec,
+  ipsecVsSslVpn,
+  greIpsec,
+  mplsVpn,
 ];

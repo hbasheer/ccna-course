@@ -1,0 +1,136 @@
+export default {
+  id: "100-ntp-config",
+  number: 100,
+  title: "Configure NTP: client and server",
+  track: "IP services",
+  summary: "Make R1 take accurate time from the provider's NTP server and pass it on to R2 and R3. Set the time zone, configure the client, read show ntp associations column by column, confirm the stratum with show ntp status, and see what ntp master is for.",
+  kind: "walkthrough",
+  learn: [
+    "How to set a router's time zone and check its clock",
+    "How to make a router an NTP client",
+    "How to read show ntp associations and show ntp status",
+    "How a synchronised router serves time to others",
+    "What ntp master does and when to use it",
+  ],
+  intro: [
+    { p: "Lesson 30 explained why every device needs the same correct time: logs from different routers must line up, and certificates check dates. NTP passes time down a hierarchy of strata. This lesson configures it: R1 learns the time from the provider, and R2 and R3 learn it from R1." },
+    { p: "Think of setting every clock in an office from one reliable clock in reception, which itself is set from the national time signal. Nobody needs their own radio; they just copy the clock in reception. The provider's time server is 203.0.113.123, at stratum 2." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "ntp", label: "Provider NTP 203.0.113.123, stratum 2", kind: "server", x: 0, y: 0 },
+      { id: "r1", label: "R1", kind: "router", x: 480, y: 320 },
+      { id: "r2", label: "R2", kind: "router", x: 1040, y: 0 },
+      { id: "r3", label: "R3", kind: "router", x: 1040, y: 640 },
+    ],
+    links: [
+      { from: "ntp", to: "r1", medium: "fiber" },
+      { from: "r1", to: "r2", medium: "fiber" },
+      { from: "r1", to: "r3", medium: "fiber" },
+      { from: "r2", to: "r3", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "The clock",
+      caption: "show clock displays the router's time. An asterisk in front means the time is not trusted: nobody has set it from a reliable source. clock timezone tells the router its offset from UTC, so logs show local time.",
+      show: ["r1"],
+      highlight: ["r1"],
+      facts: [{ label: "Step", value: "check the clock" }, { label: "Command", value: "show clock" }],
+      detail: [
+        { code: "show clock\nconfigure terminal\nclock timezone AST 3 0\nend", lang: "ios", where: "device:R1" },
+        { p: "AST is just a name you choose; 3 0 means three hours and zero minutes ahead of UTC. Many engineers keep every device on UTC instead, so logs from different countries compare directly. A router's clock can also be set by hand with clock set, but it drifts." },
+      ],
+      result: {
+        view: "terminal",
+        title: "R1",
+        where: "device:R1",
+        prompt: "R1#",
+        lines: [
+          "R1# show clock",
+          "[[*09:14:03.512 UTC Tue Dec 1 2026]]",
+        ],
+      },
+    },
+    {
+      title: "Client",
+      caption: "ntp server 203.0.113.123 makes R1 an NTP client of the provider's server. R1 starts polling it, compares the replies with its own clock, and gradually steers its clock to match.",
+      show: ["ntp", "r1"],
+      highlight: ["r1"],
+      flow: { from: "r1", to: "ntp", label: "NTP request, UDP 123", tone: "request" },
+      facts: [{ label: "Step", value: "be a client" }, { label: "Command", value: "ntp server" }],
+      detail: [
+        { code: "configure terminal\nntp server 203.0.113.123\nend", lang: "ios", where: "device:R1" },
+        { p: "NTP uses UDP port 123. Synchronising can take several minutes, because NTP checks the server repeatedly before trusting it. With three or more servers, NTP can compare them and ignore one that disagrees with the rest." },
+      ],
+    },
+    {
+      title: "Associations",
+      caption: "show ntp associations lists every server R1 talks to. The asterisk in front means this is the server R1 is synchronised to. st is its stratum, 2. reach 377 means the last eight polls all got answers.",
+      show: ["ntp", "r1"],
+      highlight: ["ntp"],
+      facts: [{ label: "Step", value: "verify" }, { label: "Command", value: "show ntp associations" }],
+      detail: [
+        { code: "show ntp associations", lang: "ios", where: "device:R1" },
+        { p: "ref clock is where the server itself gets its time. poll is how often R1 asks, in seconds, and when how long ago it last did. delay is the round trip and offset the difference between the clocks, both in milliseconds. reach is in octal: 377 is eight successes in a row." },
+      ],
+      result: {
+        view: "terminal",
+        title: "R1",
+        where: "device:R1",
+        prompt: "R1#",
+        lines: [
+          "R1# show ntp associations",
+          "",
+          "  address         ref clock       st   when   poll reach  delay  offset   disp",
+          "[[*~203.0.113.123   192.0.2.1        2     37     64   377  4.213   0.512  0.211]]",
+          " * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured",
+        ],
+      },
+    },
+    {
+      title: "Status",
+      caption: "show ntp status confirms it: the clock is synchronised, at stratum 3, one more than the server it follows. show clock no longer shows the asterisk.",
+      show: ["ntp", "r1"],
+      highlight: ["r1"],
+      facts: [{ label: "Step", value: "verify" }, { label: "Command", value: "show ntp status" }],
+      detail: [
+        { code: "show ntp status", lang: "ios", where: "device:R1" },
+      ],
+      result: {
+        view: "terminal",
+        title: "R1",
+        where: "device:R1",
+        prompt: "R1#",
+        lines: [
+          "R1# show ntp status",
+          "[[Clock is synchronized, stratum 3, reference is 203.0.113.123]]",
+        ],
+      },
+    },
+    {
+      title: "Serve",
+      caption: "A Cisco router that is synchronised also answers NTP requests from others. R2 and R3 each point at R1's nearest address, so all three routers share one time. R2 and R3 become stratum 4.",
+      show: ["ntp", "r1", "r2", "r3"],
+      highlight: ["r2", "r3"],
+      flow: { from: "r1", to: "r2", label: "time from R1", tone: "response" },
+      facts: [{ label: "Step", value: "serve others" }, { label: "Command", value: "ntp server 10.0.12.1" }],
+      detail: [
+        { code: "configure terminal\nntp server 10.0.12.1\nend", lang: "ios", where: "device:R2" },
+        { p: "R3 uses ntp server 10.0.13.1, R1's address on their link. Only R1 talks to the outside world, which keeps NTP traffic and firewall rules simple. ntp source loopback0 can make a router send NTP from a fixed address." },
+      ],
+    },
+    {
+      title: "Master",
+      caption: "In a lab or an isolated network with no outside time source, ntp master makes a router trust its own clock and serve it, at stratum 8 by default. It is a stand-in, not a real time source.",
+      show: ["r1", "r2", "r3"],
+      highlight: ["r1"],
+      facts: [{ label: "Step", value: "no outside source" }, { label: "Command", value: "ntp master" }],
+      detail: [
+        { code: "configure terminal\nntp master 8\nend", lang: "ios", where: "device:R1" },
+        { p: "Every device then agrees on the time, even if it is slightly wrong, which still lets logs line up. On a network with internet access, use real servers instead. NTP can also be protected with authentication keys so routers only accept time from trusted servers." },
+        { warn: "For the exam: ntp server ADDRESS makes a device a client; a synchronised device serves others automatically; ntp master makes it an authoritative source, stratum 8 by default. A client's stratum is one more than its server's. In show ntp associations, * marks the server in use; show ntp status shows synchronised and the stratum. NTP uses UDP 123." },
+      ],
+    },
+  ],
+};

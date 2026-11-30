@@ -121,6 +121,20 @@ import shortRange from "./119-short-range.js";
 import longRange from "./120-long-range.js";
 import capture from "./121-capture.js";
 import readCapture from "./122-read-capture.js";
+import highAvailability from "./123-high-availability.js";
+import fhrp from "./124-fhrp.js";
+import fhrpStatus from "./125-fhrp-status.js";
+import loadBalancers from "./126-load-balancers.js";
+import qosMarking from "./127-qos-marking.js";
+import qosQueues from "./128-qos-queues.js";
+import securityWords from "./129-security-words.js";
+import securityProgram from "./130-security-program.js";
+import networkAttacks from "./131-network-attacks.js";
+import encryption from "./132-encryption.js";
+import passwordsMfa from "./133-passwords-mfa.js";
+import devicePasswords from "./134-device-passwords.js";
+import managementAccess from "./135-management-access.js";
+import sshConfig from "./136-ssh-config.js";
 
 export const lessons = [
   startHere,
@@ -246,4 +260,18 @@ export const lessons = [
   longRange,
   capture,
   readCapture,
+  highAvailability,
+  fhrp,
+  fhrpStatus,
+  loadBalancers,
+  qosMarking,
+  qosQueues,
+  securityWords,
+  securityProgram,
+  networkAttacks,
+  encryption,
+  passwordsMfa,
+  devicePasswords,
+  managementAccess,
+  sshConfig,
 ];

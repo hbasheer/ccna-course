@@ -1,0 +1,115 @@
+export default {
+  id: "135-management-access",
+  number: 135,
+  title: "Ways to manage a device: console, Telnet, SSH, HTTP(S) and cloud",
+  track: "Network security",
+  summary: "Compare every way an engineer can reach a router or switch: the console cable and out-of-band access that work even when the network is down, Telnet that sends everything in clear, SSH that encrypts it, web pages over HTTP and HTTPS, central logins through TACACS+ and RADIUS, and cloud dashboards.",
+  kind: "walkthrough",
+  learn: [
+    "The difference between out-of-band and in-band management",
+    "When the console port and a console server are used",
+    "Why Telnet is unsafe and SSH is the standard",
+    "How HTTP and HTTPS management compare, and how to turn HTTP off",
+    "Where AAA servers and cloud management fit",
+  ],
+  intro: [
+    { p: "Lesson 134 locked R1's doors. This lesson compares the doors themselves: the different ways to manage a device. Each has its place, and some should simply be closed." },
+    { p: "Think of ways to reach a building's caretaker: walking in and knocking on the office door, shouting across the car park, phoning on a private line, or sending a message through the head office. Some work when the gates are locked; some can be overheard by anyone. Here an engineer manages R1 and SW1." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "laptop", label: "Engineer's laptop", kind: "laptop", x: 0, y: 360 },
+      { id: "cs", label: "Console server", kind: "service", x: 480, y: 0 },
+      { id: "r1", label: "R1", kind: "router", x: 960, y: 0 },
+      { id: "sw1", label: "SW1", kind: "switch", x: 960, y: 720 },
+      { id: "aaa", label: "AAA server", kind: "server", x: 1440, y: 360 },
+      { id: "cloud", label: "Cloud dashboard", kind: "cloud", x: 480, y: 720 },
+    ],
+    links: [
+      { from: "laptop", to: "cs", medium: "copper" },
+      { from: "cs", to: "r1", medium: "serial" },
+      { from: "laptop", to: "sw1", medium: "copper" },
+      { from: "sw1", to: "r1", medium: "copper" },
+      { from: "r1", to: "aaa", medium: "copper" },
+      { from: "cloud", to: "sw1", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "In or out",
+      caption: "In-band management travels over the same network that carries users' traffic, such as SSH to R1's LAN address. Out-of-band management uses a separate path, such as the console port or a dedicated management network, so it still works when the main network is broken.",
+      show: ["laptop", "cs", "r1", "sw1"],
+      highlight: ["cs", "sw1"],
+      facts: [{ label: "Method", value: "in-band or out-of-band" }, { label: "Security", value: "separate path survives" }],
+      detail: [
+        { p: "A configuration mistake that cuts off the network also cuts off in-band management, often at the worst moment. Many devices, including the ISR 4331, have a dedicated management port for an out-of-band network." },
+      ],
+    },
+    {
+      title: "Console",
+      caption: "The console port gives direct access with a cable, from lesson 40. It needs no IP address and works even with an empty configuration. A console server connects to many devices' console ports, so engineers can reach them remotely, out of band, from anywhere.",
+      show: ["laptop", "cs", "r1"],
+      highlight: ["cs"],
+      facts: [{ label: "Method", value: "console" }, { label: "Security", value: "physical, always works" }],
+      detail: [
+        { p: "Because console access can be used to reset passwords, as lesson 130 noted, console servers must themselves be well protected, with strong logins and limited network access." },
+      ],
+    },
+    {
+      title: "Telnet",
+      caption: "Telnet, TCP port 23, gives a remote command line, but sends everything in plain text: the username, the password and every command. Anyone capturing the traffic, as in lesson 121, can read them. Telnet should not be used to manage devices.",
+      show: ["laptop", "sw1", "r1"],
+      highlight: ["r1"],
+      flow: { from: "laptop", to: "r1", label: "Telnet: password in clear", tone: "request" },
+      facts: [{ label: "Method", value: "Telnet" }, { label: "Security", value: "plain text, avoid" }],
+      detail: [
+        { p: "Lesson 27 compared Telnet and SSH. Telnet still appears in old networks and labs; transport input ssh on the VTY lines, from lesson 136, refuses it." },
+      ],
+    },
+    {
+      title: "SSH",
+      caption: "SSH, TCP port 22, gives the same remote command line, but encrypts the whole session and verifies the device's identity with its key. It is the standard way to manage network devices in band. Lesson 136 configures it.",
+      show: ["laptop", "sw1", "r1"],
+      highlight: ["r1"],
+      flow: { from: "laptop", to: "r1", label: "SSH: encrypted", tone: "request" },
+      facts: [{ label: "Method", value: "SSH" }, { label: "Security", value: "encrypted, standard" }],
+      detail: [
+        { p: "SSH also carries SCP and SFTP, from lesson 102, so one protocol covers both management and file transfer." },
+      ],
+    },
+    {
+      title: "Web",
+      caption: "Many devices offer a web interface, like the controller in lesson 118. HTTP, port 80, sends logins in clear; HTTPS, port 443, encrypts them. On routers that are managed from the command line, both are often best turned off, or at least HTTP.",
+      show: ["laptop", "sw1"],
+      highlight: ["sw1"],
+      facts: [{ label: "Method", value: "HTTP and HTTPS" }, { label: "Security", value: "HTTPS only" }],
+      detail: [
+        { code: "configure terminal\nno ip http server\nip http secure-server\nend", lang: "ios", where: "device:R1" },
+        { p: "no ip http server turns off plain HTTP; ip http secure-server keeps HTTPS for tools that need it. A web interface reachable from the internet was the vulnerability in lesson 129." },
+      ],
+    },
+    {
+      title: "AAA",
+      caption: "Instead of keeping usernames on every device, devices can ask a central AAA server whether a login is allowed, using TACACS+ or RADIUS. An engineer who leaves is removed in one place, and every command can be logged centrally.",
+      show: ["laptop", "r1", "aaa"],
+      highlight: ["aaa"],
+      flow: { from: "r1", to: "aaa", label: "may admin log in?", tone: "request" },
+      facts: [{ label: "Method", value: "TACACS+ and RADIUS" }, { label: "Security", value: "central accounts" }],
+      detail: [
+        { p: "AAA stands for authentication, authorisation and accounting. Lesson 137 explains it and configures R1 to use it." },
+      ],
+    },
+    {
+      title: "Cloud",
+      caption: "Cloud-managed devices, such as the Meraki access points in lesson 115, are configured through a web dashboard run by the vendor. The device connects out to the cloud, so no inbound management access is needed at the site.",
+      show: ["cloud", "sw1"],
+      highlight: ["cloud"],
+      flow: { from: "sw1", to: "cloud", label: "device connects out", tone: "request" },
+      facts: [{ label: "Method", value: "cloud managed" }, { label: "Security", value: "protect the dashboard" }],
+      detail: [
+        { p: "The dashboard account becomes the key to every device, so it needs MFA from lesson 133. Automation tools and APIs, later in the course, offer yet another way to manage devices." },
+        { warn: "For the exam: management access includes the console, out of band and local; Telnet, TCP 23, plain text; SSH, TCP 22, encrypted; HTTP, port 80, plain text; HTTPS, port 443, encrypted; TACACS+ and RADIUS for central AAA; and cloud-managed dashboards. Prefer SSH and HTTPS, and disable Telnet and HTTP." },
+      ],
+    },
+  ],
+};

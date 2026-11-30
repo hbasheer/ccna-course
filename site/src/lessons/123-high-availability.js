@@ -1,0 +1,126 @@
+export default {
+  id: "123-high-availability",
+  number: 123,
+  title: "High availability: no single point of failure",
+  track: "High availability and QoS",
+  summary: "Find every single point of failure in a small office network, then remove them one by one with redundant links, devices, internet connections and power. Compare active/standby with active/active failover, and learn what 99.9 and 99.999 percent availability really mean in minutes of downtime.",
+  kind: "walkthrough",
+  learn: [
+    "What a single point of failure is and how to find one",
+    "How redundant links, devices and power remove them",
+    "The difference between active/standby and active/active",
+    "Why each half of an active/active pair must cope alone",
+    "How availability is measured in nines",
+  ],
+  intro: [
+    { p: "Earlier tracks added spare links with spanning tree and EtherChannel, and backup routes with floating statics. High availability pulls these ideas together: designing a network so that no one broken part takes everyone offline." },
+    { p: "Think of a hospital: two power feeds, a generator, spare beds, and more than one doctor on every shift. Nobody hopes for a failure, but everything is planned around one. Here an office has user switches, two distribution switches, two edge routers and two internet providers." },
+  ],
+  diagram: {
+    nodes: [
+      { id: "pc", label: "Users", kind: "pc", x: 0, y: 400 },
+      { id: "sw1", label: "SW1", kind: "switch", x: 320, y: 400 },
+      { id: "dsw1", label: "DSW1", kind: "l3switch", x: 680, y: 160 },
+      { id: "dsw2", label: "DSW2", kind: "l3switch", x: 680, y: 640 },
+      { id: "r1", label: "R1", kind: "router", x: 1040, y: 160 },
+      { id: "r2", label: "R2", kind: "router", x: 1040, y: 640 },
+      { id: "ispa", label: "Provider A", kind: "cloud", x: 1440, y: 160 },
+      { id: "ispb", label: "Provider B", kind: "cloud", x: 1440, y: 640 },
+    ],
+    links: [
+      { from: "pc", to: "sw1", medium: "copper" },
+      { from: "sw1", to: "dsw1", medium: "trunk" },
+      { from: "sw1", to: "dsw2", medium: "trunk" },
+      { from: "dsw1", to: "dsw2", medium: "trunk" },
+      { from: "dsw1", to: "r1", medium: "copper" },
+      { from: "dsw2", to: "r2", medium: "copper" },
+      { from: "r1", to: "ispa", medium: "fiber" },
+      { from: "r2", to: "ispb", medium: "fiber" },
+    ],
+  },
+  steps: [
+    {
+      title: "SPOF",
+      caption: "A single point of failure is any one part whose failure cuts users off. With one distribution switch, one router and one provider, each is a single point of failure: lose any one, and the whole office loses the internet.",
+      show: ["pc", "sw1", "dsw1", "r1", "ispa"],
+      highlight: ["dsw1", "r1", "ispa"],
+      facts: [{ label: "Layer", value: "single path" }, { label: "Redundancy", value: "none" }],
+      detail: [
+        { p: "Finding them means following the path from users to the services they need and asking, at every box and cable: what if this stopped now? A single power socket, a single fibre duct or a single person who knows the passwords also count." },
+      ],
+    },
+    {
+      title: "Links",
+      caption: "SW1 gets a second uplink, to DSW2, and the two distribution switches are linked to each other. Spanning tree from lesson 91 keeps the extra links safe, and EtherChannel from lesson 95 bundles parallel cables so they all carry traffic.",
+      show: ["pc", "sw1", "dsw1", "dsw2"],
+      highlight: ["sw1"],
+      facts: [{ label: "Layer", value: "links" }, { label: "Redundancy", value: "two uplinks" }],
+      detail: [
+        { p: "Redundant cables should take different physical routes where possible. Two fibres in the same duct are both cut by the same digger." },
+      ],
+    },
+    {
+      title: "Devices",
+      caption: "A second distribution switch, DSW2, and a second router, R2, mean any one of them can fail. The PCs still need a single default gateway address, though, so lesson 124 shows how two devices share one virtual gateway.",
+      show: ["pc", "sw1", "dsw1", "dsw2", "r1", "r2"],
+      highlight: ["dsw2", "r2"],
+      facts: [{ label: "Layer", value: "devices" }, { label: "Redundancy", value: "pairs" }],
+      detail: [
+        { p: "Routing protocols such as OSPF from lesson 72 find the surviving path automatically when a router or link between routers fails." },
+      ],
+    },
+    {
+      title: "Providers",
+      caption: "R1 connects to provider A and R2 to provider B, ideally over different cables entering the building from different sides. If one provider has an outage, traffic leaves through the other.",
+      show: ["dsw1", "dsw2", "r1", "r2", "ispa", "ispb"],
+      highlight: ["ispa", "ispb"],
+      facts: [{ label: "Layer", value: "internet" }, { label: "Redundancy", value: "two providers" }],
+      detail: [
+        { p: "A floating static default route from lesson 68, or BGP from lesson 79 for larger sites, decides which provider is used. A 4G or 5G link, as in lesson 120, is a cheap second connection for small offices." },
+      ],
+    },
+    {
+      title: "Power",
+      caption: "Switches and routers can have two power supplies, each plugged into a different circuit. A UPS, an uninterruptible power supply, keeps equipment running through short power cuts, and a generator covers long ones.",
+      show: ["dsw1", "dsw2", "r1", "r2"],
+      highlight: ["dsw1", "dsw2"],
+      facts: [{ label: "Layer", value: "power" }, { label: "Redundancy", value: "two supplies, UPS" }],
+      detail: [
+        { p: "Two power supplies plugged into the same power strip protect only against a failed supply, not against a failed strip. PoE switches feeding phones and access points need enough UPS capacity for everything they power." },
+      ],
+    },
+    {
+      title: "Active/standby",
+      caption: "In active/standby, one device does all the work while its partner waits, ready to take over. Most gateway redundancy works this way, as do many firewall pairs. It is simple, but the standby's capacity sits idle.",
+      show: ["dsw1", "dsw2", "r1", "r2"],
+      highlight: ["r1"],
+      flow: { from: "dsw1", to: "r1", label: "active path", tone: "request" },
+      facts: [{ label: "Layer", value: "failover style" }, { label: "Redundancy", value: "active/standby" }],
+      detail: [
+        { p: "The important number is how long failover takes: from a few hundred milliseconds to many seconds, depending on how quickly the standby notices the failure." },
+      ],
+    },
+    {
+      title: "Active/active",
+      caption: "In active/active, both devices carry traffic all the time: EtherChannel links, load-balanced servers, or two routers each handling half the users. More capacity is used, but each device must be able to carry the full load alone if its partner fails.",
+      show: ["dsw1", "dsw2", "r1", "r2", "ispa", "ispb"],
+      highlight: ["r1", "r2"],
+      facts: [{ label: "Layer", value: "failover style" }, { label: "Redundancy", value: "active/active" }],
+      detail: [
+        { p: "Two links each running at 70 percent look healthy until one fails and the other needs to carry 140 percent. Plan so that each half stays under about 50 percent in normal use." },
+      ],
+    },
+    {
+      title: "Nines",
+      caption: "Availability is the share of time a service works, often quoted in nines. 99.9 percent allows almost 9 hours of downtime a year; 99.99 percent about 53 minutes; 99.999 percent, five nines, only about 5 minutes.",
+      show: ["pc", "sw1", "dsw1", "dsw2", "r1", "r2", "ispa", "ispb"],
+      highlight: ["pc"],
+      facts: [{ label: "Layer", value: "measurement" }, { label: "Redundancy", value: "nines" }],
+      detail: [
+        { code: "99.9 %      8 h 46 min per year\n99.99 %     52 min 36 s per year\n99.999 %    5 min 16 s per year", lang: "text" },
+        { p: "Each extra nine costs much more than the last, so the target should match what the business really needs. Planned maintenance also counts as downtime unless redundancy lets work happen without an outage." },
+        { warn: "Key points: a single point of failure is any part whose loss cuts users off. Remove them with redundant links, devices, providers and power. Active/standby keeps a partner waiting; active/active uses both, so each must cope alone. Availability is measured in nines: 99.999 percent is about 5 minutes of downtime a year." },
+      ],
+    },
+  ],
+};
